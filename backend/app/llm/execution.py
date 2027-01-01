@@ -10,6 +10,13 @@ from app.llm.provider import LLMProvider
 from app.llm.result import LLMResult
 from app.usage import UsageLimiter
 
+from google.genai._interactions_errors import (
+    APIStatusError as InteractionStatusError,
+    APITimeoutError as InteractionTimeoutError,
+    APIConnectionError as InteractionConnectionError,
+    APIError as InteractionAPIError,
+)
+
 logger = logging.getLogger(__name__)
 
 
@@ -49,6 +56,17 @@ def generate_once(
 
     except APIError as exc:
         raise translate_status(exc.code) from exc
+    except InteractionStatusError as exc:
+        raise translate_status(exc.status_code) from exc
+
+    except InteractionTimeoutError as exc:
+        raise LLMError("timeout") from exc
+
+    except InteractionConnectionError as exc:
+        raise LLMError("unavailable") from exc
+
+    except InteractionAPIError as exc:
+        raise LLMError("provider_error") from exc
 
     except httpx.TimeoutException as exc:
         raise LLMError("timeout") from exc
