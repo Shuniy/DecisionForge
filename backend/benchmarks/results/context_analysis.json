@@ -1,0 +1,33 @@
+{
+  "model": "llama3.2:latest",
+  "results": [
+    {
+      "history_turns": 0,
+      "prompt_characters": 33,
+      "input_tokens": 143,
+      "output_tokens": 218,
+      "latency_ms": 5614.26
+    },
+    {
+      "history_turns": 1,
+      "prompt_characters": 251,
+      "input_tokens": 195,
+      "output_tokens": 342,
+      "latency_ms": 5376.96
+    },
+    {
+      "history_turns": 3,
+      "prompt_characters": 591,
+      "input_tokens": 275,
+      "output_tokens": 222,
+      "latency_ms": 3714.16
+    },
+    {
+      "history_turns": 5,
+      "prompt_characters": 931,
+      "input_tokens": 355,
+      "output_tokens": 181,
+      "latency_ms": 3048.06
+    }
+  ]
+}
