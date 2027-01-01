@@ -7,6 +7,8 @@ from app.routes.health import router as health_router
 from app.routes.recommendation import router as recommendation_router
 import logging
 
+from app.access import document_uploads_enabled
+
 logging.basicConfig(level=logging.INFO)
 
 from fastapi import Request
@@ -79,3 +81,8 @@ app.add_middleware(
 
 app.include_router(health_router)
 app.include_router(recommendation_router)
+
+if document_uploads_enabled():
+    from app.routes.documents import router as documents_router
+
+    app.include_router(documents_router)

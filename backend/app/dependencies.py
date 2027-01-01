@@ -10,6 +10,8 @@ from app.services.recommendation import RecommendationService
 from app.rag.embedding_providers import get_embedding_provider
 from app.rag.repository import PostgresDocumentRepository
 from app.rag.service import RAGService
+from app.access import document_uploads_enabled
+from app.rag.indexing import DocumentIndexingService
 
 
 def get_recommendation_service() -> RecommendationService:
@@ -108,3 +110,25 @@ def get_rag_service(
             status_code=503,
             detail="RAG configuration is invalid."
         ) from exc
+
+
+def get_document_indexing_service() -> DocumentIndexingService:
+
+    if not document_uploads_enabled():
+        raise HTTPException(
+            status_code=404,
+            detail="Document uploads are disabled."
+        )
+
+    database_url = os.getenv("DATABASE_URL")
+
+    if not database_url:
+        raise HTTPException(
+            status_code=503,
+            detail="Knowledge database is not configured."
+        )
+
+    return DocumentIndexingService(
+        provider=get_embedding_provider(),
+        repository=PostgresDocumentRepository(database_url)
+    )

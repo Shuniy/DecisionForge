@@ -7,3 +7,4 @@ python-dotenv
 pypdf
 psycopg[binary]
 pgvector
+python-multipart

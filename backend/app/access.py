@@ -79,3 +79,44 @@ def require_recommendation_access(
     limiter = get_request_limiter()
     if limiter is not None:
         limiter.acquire()
+
+def document_uploads_enabled() -> bool:
+    return (
+        os.getenv(
+            "DOCUMENT_UPLOAD_ENABLED", "false"
+        ).lower() == "true"
+        and os.getenv(
+            "RAG_ENABLED", "false"
+        ).lower() == "true"
+        and os.getenv("LLM_PROVIDER", "mock") == "ollama"
+        and os.getenv("EMBEDDING_PROVIDER", "ollama") == "ollama"
+    )
+
+
+def require_document_upload_access(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer)
+) -> None:
+
+    if not document_uploads_enabled():
+        raise HTTPException(
+            status_code=404,
+            detail="Document uploads are disabled."
+        )
+
+    expected = os.getenv("DOCUMENT_UPLOAD_TOKEN", "")
+
+    if not expected:
+        raise HTTPException(
+            status_code=503,
+            detail="Document upload access is not configured."
+        )
+
+    if credentials is None or not compare_digest(
+        credentials.credentials.encode(),
+        expected.encode()
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid document upload token.",
+            headers={"WWW-Authenticate": "Bearer"}
+        )
