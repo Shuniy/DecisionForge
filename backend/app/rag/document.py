@@ -11,3 +11,10 @@ class DocumentSection:
 class IngestedDocument:
     filename: str
     sections: list[DocumentSection]
+
+@dataclass(frozen=True)
+class DocumentChunk:
+    filename: str
+    page_number: int | None
+    chunk_index: int
+    text: str
