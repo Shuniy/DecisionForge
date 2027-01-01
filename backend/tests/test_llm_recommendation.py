@@ -4,17 +4,27 @@ from pydantic import ValidationError
 
 from app.schemas.recommendation import RecommendationRequest
 from app.services.recommendation import RecommendationService
+from app.llm.result import LLMResult
 
+def mock_result(text: str) -> LLMResult:
+    return LLMResult(
+        text=text,
+        provider="mock",
+        model="test-model",
+        input_tokens=100,
+        output_tokens=50,
+        estimated_api_cost_usd=0.0
+    )
 
 def test_llm_recommendation():
     provider = Mock()
 
-    provider.generate.return_value = """
+    provider.generate.return_value = mock_result("""
     {
         "recommendation": "Modular monolith",
         "reasoning": "Suitable for a small development team."
     }
-    """
+    """)
 
     service = RecommendationService(provider)
 
@@ -37,7 +47,7 @@ def test_llm_recommendation():
 ])
 def test_invalid_llm_output(output):
     provider = Mock()
-    provider.generate.return_value = output
+    provider.generate.return_value = mock_result(output)
 
     service = RecommendationService(provider)
 
@@ -51,12 +61,12 @@ def test_invalid_llm_output(output):
 def test_conversation_context():
     provider = Mock()
 
-    provider.generate.return_value = """
+    provider.generate.return_value = mock_result("""
     {
         "recommendation": "Horizontally scaled monolith",
         "reasoning": "Use multiple application instances."
     }
-    """
+    """)
 
     service = RecommendationService(provider)
 

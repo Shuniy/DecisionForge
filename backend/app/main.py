@@ -5,6 +5,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.routes.health import router as health_router
 from app.routes.recommendation import router as recommendation_router
+import logging
+
+logging.basicConfig(level=logging.INFO)
 
 app = FastAPI(
     title="DecisionForge",

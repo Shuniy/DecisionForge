@@ -1,7 +1,7 @@
 import logging
 
 from ollama import Client
-
+from app.llm.result import LLMResult
 
 logger = logging.getLogger(__name__)
 
@@ -39,4 +39,11 @@ class OllamaProvider:
                 response.eval_count,
             )
 
-        return content or ""
+        return LLMResult(
+            text=response.message.content or "",
+            provider="ollama",
+            model=self.model,
+            input_tokens=response.prompt_eval_count,
+            output_tokens=response.eval_count,
+            estimated_api_cost_usd=0.0
+        )

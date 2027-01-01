@@ -1,11 +1,17 @@
 from google import genai
-
+from app.llm.result import LLMResult
 
 class GeminiProvider:
 
-    def __init__(self, api_key: str, model: str):
+    def __init__(
+        self,
+        api_key: str,
+        model: str,
+        free_tier: bool = False
+    ):
         self.client = genai.Client(api_key=api_key)
         self.model = model
+        self.free_tier = free_tier
 
     def generate(
         self,
@@ -34,4 +40,14 @@ class GeminiProvider:
             store=False
         )
 
-        return response.output_text or ""
+        usage = response.usage
+
+        return LLMResult(
+            text=response.output_text or "",
+            provider="gemini",
+            model=self.model,
+            input_tokens=usage.total_input_tokens if usage else None,
+            output_tokens=usage.total_output_tokens if usage else None,
+            thinking_tokens=usage.total_thought_tokens if usage else None,
+            estimated_api_cost_usd=0.0 if self.free_tier else None
+        )

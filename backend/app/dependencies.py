@@ -22,12 +22,14 @@ def get_recommendation_service() -> RecommendationService:
         )
 
     if provider == "gemini":
+        free_tier=os.getenv("GEMINI_FREE_TIER", "false").lower() == "true"
         return RecommendationService(
             GeminiProvider(
                 api_key=os.environ["GEMINI_API_KEY"],
                 model=os.getenv(
                     "GEMINI_MODEL", "gemini-3.1-flash-lite"
-                )
+                ), 
+                free_tier=free_tier
             )
         )
 

@@ -10,6 +10,11 @@ from app.schemas.recommendation import (
     RecommendationResponse
 )
 
+import logging
+from time import perf_counter
+
+logger = logging.getLogger(__name__)
+
 
 class RecommendationService:
 
@@ -30,12 +35,29 @@ class RecommendationService:
                 reasoning="Placeholder recommendation for development."
             )
 
-        answer = self.provider.generate(
+        prompt = build_user_prompt(request)
+
+        start = perf_counter()
+
+        result = self.provider.generate(
             RECOMMENDATION_INSTRUCTIONS,
-            build_user_prompt(request),
-            response_schema=(
-                RecommendationResponse.model_json_schema()
-            )
+            prompt,
+            response_schema=RecommendationResponse.model_json_schema()
         )
 
-        return RecommendationResponse.model_validate_json(answer)
+        latency_ms = (perf_counter() - start) * 1000
+
+        logger.info(
+            "provider=%s model=%s input_tokens=%s "
+            "output_tokens=%s thinking_tokens=%s "
+            "latency_ms=%.2f estimated_api_cost_usd=%s",
+            result.provider,
+            result.model,
+            result.input_tokens,
+            result.output_tokens,
+            result.thinking_tokens,
+            latency_ms,
+            result.estimated_api_cost_usd
+        )
+
+        return RecommendationResponse.model_validate_json(result.text)

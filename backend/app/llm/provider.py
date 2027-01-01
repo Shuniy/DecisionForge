@@ -1,4 +1,5 @@
-from typing import Protocol, Optional
+from typing import Protocol
+from app.llm.result import LLMResult
 
 
 class LLMProvider(Protocol):
@@ -7,6 +8,6 @@ class LLMProvider(Protocol):
         self,
         instructions: str,
         prompt: str,
-        response_schema: Optional[dict] = None
-    ) -> str:
+        response_schema: dict | None = None
+    ) -> LLMResult:
         ...
