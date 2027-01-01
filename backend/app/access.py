@@ -120,3 +120,34 @@ def require_document_upload_access(
             detail="Invalid document upload token.",
             headers={"WWW-Authenticate": "Bearer"}
         )
+
+@lru_cache(maxsize=1)
+def _gemini_embedding_limiter() -> UsageLimiter:
+    return UsageLimiter(
+        "embedding_limit",
+        "Demo embedding usage limit reached.",
+        (
+            int(os.getenv(
+                "GEMINI_EMBEDDINGS_PER_MINUTE", "3"
+            )),
+            60
+        ),
+        (
+            int(os.getenv(
+                "GEMINI_EMBEDDINGS_PER_DAY", "20"
+            )),
+            86400
+        )
+    )
+
+
+def get_gemini_embedding_limiter() -> UsageLimiter:
+    with limiter_lock:
+        try:
+            return _gemini_embedding_limiter()
+
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=503,
+                detail="Invalid embedding limits."
+            ) from exc

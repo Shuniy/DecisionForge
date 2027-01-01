@@ -58,7 +58,8 @@ def get_recommendation_service() -> RecommendationService:
                 free_tier=free_tier,
                 timeout_seconds=int(os.getenv("GEMINI_TIMEOUT_SECONDS", "30"))
             ),
-            generation_limiter=limiter
+            generation_limiter=limiter,
+            rag_service=rag_service
         )
 
     if provider == "mock":
@@ -71,21 +72,24 @@ def get_rag_service(
     llm_provider: str
 ) -> RAGService | None:
 
-    enabled = os.getenv("RAG_ENABLED", "false").lower() == "true"
-    strategy=os.getenv(
-        "RAG_RETRIEVAL_STRATEGY", "semantic"
-    )
+    enabled = os.getenv(
+        "RAG_ENABLED", "false"
+    ).lower() == "true"
 
     if not enabled or llm_provider == "mock":
         return None
 
-    if (
-        llm_provider != "ollama"
-        or os.getenv("EMBEDDING_PROVIDER", "ollama") != "ollama"
+    embedding_provider = os.getenv(
+        "EMBEDDING_PROVIDER", "ollama"
+    )
+
+    if (llm_provider, embedding_provider) not in (
+        ("ollama", "ollama"),
+        ("gemini", "gemini")
     ):
         raise HTTPException(
             status_code=503,
-            detail="RAG is currently enabled only in local Ollama mode."
+            detail="Invalid RAG provider configuration."
         )
 
     database_url = os.getenv("DATABASE_URL")
@@ -99,9 +103,14 @@ def get_rag_service(
     try:
         return RAGService(
             provider=get_embedding_provider(),
-            repository=PostgresDocumentRepository(database_url),
+            repository=PostgresDocumentRepository(
+                database_url
+            ),
             min_similarity=float(
                 os.getenv("RAG_MIN_SIMILARITY", "0.45")
+            ),
+            strategy=os.getenv(
+                "RAG_RETRIEVAL_STRATEGY", "semantic"
             )
         )
 
@@ -110,8 +119,6 @@ def get_rag_service(
             status_code=503,
             detail="RAG configuration is invalid."
         ) from exc
-
-
 def get_document_repository() -> PostgresDocumentRepository:
 
     if not document_uploads_enabled():
