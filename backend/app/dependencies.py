@@ -112,12 +112,12 @@ def get_rag_service(
         ) from exc
 
 
-def get_document_indexing_service() -> DocumentIndexingService:
+def get_document_repository() -> PostgresDocumentRepository:
 
     if not document_uploads_enabled():
         raise HTTPException(
             status_code=404,
-            detail="Document uploads are disabled."
+            detail="Document management is disabled."
         )
 
     database_url = os.getenv("DATABASE_URL")
@@ -128,7 +128,14 @@ def get_document_indexing_service() -> DocumentIndexingService:
             detail="Knowledge database is not configured."
         )
 
+    return PostgresDocumentRepository(database_url)
+
+
+def get_document_indexing_service() -> DocumentIndexingService:
+
+    repository = get_document_repository()
+
     return DocumentIndexingService(
         provider=get_embedding_provider(),
-        repository=PostgresDocumentRepository(database_url)
+        repository=repository
     )

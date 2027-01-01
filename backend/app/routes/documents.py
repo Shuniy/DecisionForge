@@ -6,6 +6,12 @@ from fastapi import (
     UploadFile
 )
 
+import psycopg
+
+from app.dependencies import get_document_repository
+from app.rag.repository import PostgresDocumentRepository
+from app.schemas.document import DocumentSummary
+
 from app.access import require_document_upload_access
 from app.dependencies import get_document_indexing_service
 from app.rag.ingestion import MAX_FILE_BYTES
@@ -56,4 +62,25 @@ def upload_document(
         raise HTTPException(
             status_code=503,
             detail=str(exc)
+        ) from exc
+
+
+@router.get(
+    "/documents",
+    response_model=list[DocumentSummary],
+    dependencies=[Depends(require_document_upload_access)]
+)
+def list_documents(
+    repository: PostgresDocumentRepository = Depends(
+        get_document_repository
+    )
+):
+
+    try:
+        return repository.list_documents()
+
+    except psycopg.Error as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Knowledge database is unavailable."
         ) from exc

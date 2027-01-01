@@ -12,6 +12,8 @@ from app.rag.retrieval import (
     validate_top_k
 )
 
+from app.schemas.document import DocumentSummary
+
 from app.rag.embeddings import EmbeddedChunk
 
 
@@ -192,3 +194,38 @@ class PostgresDocumentRepository:
             ).fetchall()
 
         return self._map_search_results(rows)
+
+    def list_documents(self) -> list[DocumentSummary]:
+
+        with psycopg.connect(
+            self.database_url,
+            connect_timeout=5
+        ) as conn:
+
+            rows = conn.execute(
+                """
+                SELECT
+                    d.id,
+                    d.filename,
+                    COUNT(c.chunk_index),
+                    MIN(c.embedding_model),
+                    d.created_at
+                FROM documents d
+                JOIN document_chunks c
+                    ON d.id = c.document_id
+                GROUP BY d.id, d.filename, d.created_at
+                ORDER BY d.created_at DESC, d.id
+                LIMIT 100
+                """
+            ).fetchall()
+
+        return [
+            DocumentSummary(
+                document_id=row[0],
+                filename=row[1],
+                chunk_count=row[2],
+                embedding_model=row[3],
+                created_at=row[4]
+            )
+            for row in rows
+        ]
