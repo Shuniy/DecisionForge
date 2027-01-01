@@ -44,3 +44,101 @@ def retrieve(
     embedding = embed_query(query, provider)
 
     return repository.search(embedding, top_k)
+
+class HybridSearchRepository(
+    ChunkSearchRepository,
+    Protocol
+):
+
+    def search_keywords(
+        self,
+        query: str,
+        embedding: EmbeddingVector,
+        top_k: int = 10
+    ) -> list[RetrievedChunk]:
+        ...
+
+
+def fuse_rankings(
+    rankings: list[list[RetrievedChunk]],
+    top_k: int = 5,
+    min_similarity: float = -1.0
+) -> list[RetrievedChunk]:
+
+    validate_top_k(top_k)
+
+    scores = {}
+    candidates = {}
+
+    for ranking in rankings:
+        seen = set()
+
+        for rank, result in enumerate(ranking, start=1):
+            key = (
+                result.document_id,
+                result.chunk.chunk_index
+            )
+
+            if (
+                key in seen
+                or result.similarity < min_similarity
+            ):
+                continue
+
+            seen.add(key)
+
+            scores[key] = (
+                scores.get(key, 0.0) + 1 / (60 + rank)
+            )
+
+            candidates[key] = result
+
+    ordered = sorted(
+        scores,
+        key=lambda key: (
+            -scores[key],
+            -candidates[key].similarity
+        )
+    )
+
+    return [
+        candidates[key]
+        for key in ordered[:top_k]
+    ]
+
+
+def retrieve_hybrid(
+    query: str,
+    provider: EmbeddingProvider,
+    repository: HybridSearchRepository,
+    top_k: int = 5,
+    candidate_k: int = 10,
+    min_similarity: float = -1.0
+) -> list[RetrievedChunk]:
+
+    validate_top_k(top_k)
+    validate_top_k(candidate_k)
+
+    if candidate_k < top_k:
+        raise ValueError(
+            "Candidate count must be at least top_k."
+        )
+
+    if not -1 <= min_similarity <= 1:
+        raise ValueError("Invalid similarity threshold.")
+
+    embedding = embed_query(query, provider)
+
+    semantic = repository.search(
+        embedding, candidate_k
+    )
+
+    keyword = repository.search_keywords(
+        query, embedding, candidate_k
+    )
+
+    return fuse_rankings(
+        [semantic, keyword],
+        top_k,
+        min_similarity
+    )

@@ -87,6 +87,22 @@ class PostgresDocumentRepository:
 
         return document_id
 
+    @staticmethod
+    def _map_search_results(rows) -> list[RetrievedChunk]:
+        return [
+            RetrievedChunk(
+                document_id=row[0],
+                chunk=DocumentChunk(
+                    filename=row[1],
+                    page_number=row[2],
+                    chunk_index=row[3],
+                    text=row[4]
+                ),
+                similarity=1.0 - float(row[5])
+            )
+            for row in rows
+        ]
+
     def search(
         self,
         embedding: EmbeddingVector,
@@ -124,16 +140,55 @@ class PostgresDocumentRepository:
                 )
             ).fetchall()
 
-        return [
-            RetrievedChunk(
-                document_id=row[0],
-                chunk=DocumentChunk(
-                    filename=row[1],
-                    page_number=row[2],
-                    chunk_index=row[3],
-                    text=row[4]
-                ),
-                similarity=1.0 - float(row[5])
-            )
-            for row in rows
-        ]
+        return self._map_search_results(rows)
+
+    def search_keywords(
+        self,
+        query: str,
+        embedding: EmbeddingVector,
+        top_k: int = 10
+    ) -> list[RetrievedChunk]:
+
+        validate_top_k(top_k)
+
+        with psycopg.connect(
+            self.database_url,
+            connect_timeout=5
+        ) as conn:
+
+            register_vector(conn)
+
+            rows = conn.execute(
+                """
+                WITH q AS (
+                    SELECT websearch_to_tsquery(
+                        'english', %s
+                    ) AS terms
+                )
+                SELECT
+                    d.id,
+                    d.filename,
+                    c.page_number,
+                    c.chunk_index,
+                    c.content,
+                    c.embedding <=> %s AS distance
+                FROM document_chunks c
+                JOIN documents d ON d.id = c.document_id
+                CROSS JOIN q
+                WHERE c.embedding_model = %s
+                AND to_tsvector('english', c.content) @@ q.terms
+                ORDER BY ts_rank_cd(
+                    to_tsvector('english', c.content),
+                    q.terms
+                ) DESC, distance ASC
+                LIMIT %s
+                """,
+                (
+                    query,
+                    Vector(embedding.values),
+                    embedding.model_id,
+                    top_k
+                )
+            ).fetchall()
+
+        return self._map_search_results(rows)

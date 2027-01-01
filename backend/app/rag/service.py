@@ -3,6 +3,12 @@ import json
 import httpx
 import psycopg
 
+from app.rag.retrieval import (
+    HybridSearchRepository,
+    retrieve,
+    retrieve_hybrid
+)
+
 from ollama import ResponseError
 
 from dataclasses import dataclass
@@ -53,15 +59,20 @@ class RAGService:
     def __init__(
         self,
         provider: EmbeddingProvider,
-        repository: ChunkSearchRepository,
-        min_similarity: float = 0.45
+        repository: HybridSearchRepository,
+        min_similarity: float = 0.45,
+        strategy: str = "semantic"
     ):
         if not -1 <= min_similarity <= 1:
             raise ValueError("Invalid similarity threshold.")
 
+        if strategy not in ("semantic", "hybrid"):
+            raise ValueError("Invalid retrieval strategy.")
+
         self.provider = provider
         self.repository = repository
         self.min_similarity = min_similarity
+        self.strategy = strategy
 
     def build_context(
         self,
@@ -69,12 +80,22 @@ class RAGService:
     ) -> RAGContext:
 
         try:
-            results = retrieve(
-                request.requirements,
-                self.provider,
-                self.repository,
-                top_k=3
-            )
+            if self.strategy == "hybrid":
+                results = retrieve_hybrid(
+                    request.requirements,
+                    self.provider,
+                    self.repository,
+                    top_k=3,
+                    candidate_k=10,
+                    min_similarity=self.min_similarity
+                )
+            else:
+                results = retrieve(
+                    request.requirements,
+                    self.provider,
+                    self.repository,
+                    top_k=3
+                )
 
         except (
             psycopg.Error,
@@ -141,3 +162,5 @@ class RAGService:
         request: RecommendationRequest
     ) -> str:
         return self.build_context(request).prompt
+
+    

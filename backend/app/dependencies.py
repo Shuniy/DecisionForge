@@ -70,6 +70,9 @@ def get_rag_service(
 ) -> RAGService | None:
 
     enabled = os.getenv("RAG_ENABLED", "false").lower() == "true"
+    strategy=os.getenv(
+        "RAG_RETRIEVAL_STRATEGY", "semantic"
+    )
 
     if not enabled or llm_provider == "mock":
         return None
