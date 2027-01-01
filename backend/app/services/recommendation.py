@@ -29,13 +29,10 @@ class RecommendationService:
 
         answer = self.provider.generate(
             RECOMMENDATION_INSTRUCTIONS,
-            request.requirements
-        ).strip()
-
-        if not answer:
-            raise RuntimeError("The model returned no text.")
-
-        return RecommendationResponse(
-            recommendation="AI-generated recommendation",
-            reasoning=answer
+            request.requirements,
+            response_schema=(
+                RecommendationResponse.model_json_schema()
+            )
         )
+
+        return RecommendationResponse.model_validate_json(answer)

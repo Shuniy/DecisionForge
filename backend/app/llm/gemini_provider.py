@@ -10,13 +10,24 @@ class GeminiProvider:
     def generate(
         self,
         instructions: str,
-        prompt: str
+        prompt: str,
+        response_schema: dict | None = None
     ) -> str:
+
+        response_format = None
+
+        if response_schema is not None:
+            response_format = {
+                "type": "text",
+                "mime_type": "application/json",
+                "schema": response_schema
+            }
 
         response = self.client.interactions.create(
             model=self.model,
             system_instruction=instructions,
             input=prompt,
+            response_format=response_format,
             generation_config={
                 "max_output_tokens": 1000
             },
