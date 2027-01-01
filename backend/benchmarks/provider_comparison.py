@@ -11,7 +11,7 @@ from benchmarks.runner import run_case
 
 
 def main():
-    load_dotenv()
+    load_dotenv(dotenv_path=".env")
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--local-model", required=True)
