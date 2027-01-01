@@ -3,3 +3,4 @@ uvicorn[standard]
 google-genai==3.12.0
 ollama
 httpx
+python-dotenv

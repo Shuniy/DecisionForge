@@ -43,7 +43,10 @@ def run_case(provider: LLMProvider, case: dict) -> dict:
             (perf_counter() - start) * 1000, 2
         ),
         "input_tokens": result.input_tokens,
-        "output_tokens": result.output_tokens
+        "output_tokens": result.output_tokens,
+        "provider": result.provider,
+        "thinking_tokens": result.thinking_tokens,
+        "estimated_api_cost_usd": result.estimated_api_cost_usd,
     }
 
     try:
