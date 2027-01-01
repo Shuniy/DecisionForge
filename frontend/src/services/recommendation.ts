@@ -6,15 +6,22 @@ import type {
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 export async function getRecommendation(
-  request: RecommendationRequest
+  request: RecommendationRequest,
+  accessToken?: string
 ): Promise<RecommendationResponse> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+
+  if (accessToken) {
+    headers.Authorization = `Bearer ${accessToken}`;
+  }
+
   const response = await fetch(
     `${API_BASE_URL}/recommendations`,
     {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers,
       body: JSON.stringify(request),
     }
   );

@@ -8,6 +8,7 @@ from ollama import ResponseError
 from app.llm.errors import LLMError
 from app.llm.provider import LLMProvider
 from app.llm.result import LLMResult
+from app.usage import UsageLimiter
 
 logger = logging.getLogger(__name__)
 
@@ -29,8 +30,12 @@ def generate_once(
     provider: LLMProvider,
     instructions: str,
     prompt: str,
-    response_schema: dict | None = None
+    response_schema: dict | None = None,
+    generation_limiter: UsageLimiter | None = None
 ) -> LLMResult:
+
+    if generation_limiter is not None:
+        generation_limiter.acquire()
 
     try:
         return provider.generate(
@@ -59,12 +64,13 @@ def generate_with_retry(
     provider: LLMProvider,
     instructions: str,
     prompt: str,
-    response_schema: dict | None = None
+    response_schema: dict | None = None,
+    generation_limiter: UsageLimiter | None = None
 ) -> LLMResult:
 
     try:
         return generate_once(
-            provider, instructions, prompt, response_schema
+            provider, instructions, prompt, response_schema, generation_limiter
         )
 
     except LLMError as exc:
@@ -75,5 +81,5 @@ def generate_with_retry(
         sleep(1)
 
         return generate_once(
-            provider, instructions, prompt, response_schema
+            provider, instructions, prompt, response_schema, generation_limiter
         )

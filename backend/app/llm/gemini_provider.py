@@ -1,14 +1,8 @@
-import os
-
 from google import genai
 from app.llm.result import LLMResult
 from google.genai import types
 
 class GeminiProvider:
-
-    timeout_seconds=int(
-        os.getenv("GEMINI_TIMEOUT_SECONDS", "30")
-    )
 
     def __init__(
         self,
@@ -34,7 +28,7 @@ class GeminiProvider:
         instructions: str,
         prompt: str,
         response_schema: dict | None = None
-    ) -> str:
+    ) -> LLMResult:
 
         response_format = None
 

@@ -14,11 +14,15 @@ form {
   border-radius: 8px;
 }
 
-textarea {
+textarea,
+input[type="password"] {
   padding: 12px;
   font: inherit;
   border: 1px solid #cbd5e1;
   border-radius: 6px;
+}
+
+textarea {
   resize: vertical;
 }
 

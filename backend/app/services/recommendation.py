@@ -14,6 +14,7 @@ from pydantic import ValidationError
 
 from app.llm.errors import LLMError
 from app.llm.execution import generate_with_retry
+from app.usage import UsageLimiter
 
 import logging
 from time import perf_counter
@@ -25,9 +26,11 @@ class RecommendationService:
 
     def __init__(
         self,
-        provider: Optional[LLMProvider] = None
+        provider: Optional[LLMProvider] = None,
+        generation_limiter: UsageLimiter | None = None
     ):
         self.provider = provider
+        self.generation_limiter = generation_limiter
 
     def recommend(
         self,
@@ -49,7 +52,8 @@ class RecommendationService:
                 self.provider,
                 RECOMMENDATION_INSTRUCTIONS,
                 prompt,
-                response_schema=RecommendationResponse.model_json_schema()
+                response_schema=RecommendationResponse.model_json_schema(),
+                generation_limiter=self.generation_limiter
             )
 
         except LLMError as exc:

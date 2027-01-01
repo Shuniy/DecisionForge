@@ -13,6 +13,7 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 
 from app.llm.errors import LLMError
+from app.usage import UsageLimitExceeded
 
 app = FastAPI(
     title="DecisionForge",
@@ -40,13 +41,26 @@ async def handle_llm_error(
         }
     )
 
+
+@app.exception_handler(UsageLimitExceeded)
+async def handle_usage_limit(
+    request: Request,
+    exc: UsageLimitExceeded
+):
+    return JSONResponse(
+        status_code=429,
+        content={"code": exc.code, "detail": str(exc)},
+        headers={"Retry-After": str(exc.retry_after)}
+    )
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         os.getenv("FRONTEND_ORIGIN", "http://localhost:5173")
     ],
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"]
+    allow_headers=["Content-Type", "Authorization"]
 )
 
 app.include_router(health_router)

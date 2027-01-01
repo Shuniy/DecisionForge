@@ -7,6 +7,7 @@ export default function RecommendationForm() {
   const [history, setHistory] = useState<ConversationTurn[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [accessToken, setAccessToken] = useState("");
 
   async function handleSubmit(
     event: React.FormEvent<HTMLFormElement>
@@ -20,7 +21,7 @@ export default function RecommendationForm() {
       const response = await getRecommendation({
         requirements,
         history: history.slice(-5)
-      });
+      }, accessToken);
 
       setHistory(previous => [
         ...previous,
@@ -49,6 +50,16 @@ export default function RecommendationForm() {
       ))}
 
       <form onSubmit={handleSubmit}>
+        <label htmlFor="access-token">Demo access token (if required)</label>
+        <input
+          id="access-token"
+          type="password"
+          autoComplete="off"
+          value={accessToken}
+          onChange={event => setAccessToken(event.target.value)}
+          disabled={loading}
+        />
+
         <label htmlFor="requirements">
           System requirements or follow-up question
         </label>

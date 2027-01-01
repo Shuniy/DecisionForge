@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends
 
+from app.access import require_recommendation_access
 from app.dependencies import get_recommendation_service
 from app.schemas.recommendation import (
     RecommendationRequest,
@@ -12,7 +13,8 @@ router = APIRouter()
 
 @router.post(
     "/recommendations",
-    response_model=RecommendationResponse
+    response_model=RecommendationResponse,
+    dependencies=[Depends(require_recommendation_access)]
 )
 def create_recommendation(
     request: RecommendationRequest,

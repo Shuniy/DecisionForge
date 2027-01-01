@@ -1,5 +1,4 @@
 import logging
-import os
 
 from ollama import Client
 from app.llm.result import LLMResult
@@ -8,10 +7,6 @@ logger = logging.getLogger(__name__)
 
 
 class OllamaProvider:
-
-    timeout_seconds=int(
-        os.getenv("OLLAMA_TIMEOUT_SECONDS", "120")
-    )
 
     def __init__(
         self,
@@ -30,7 +25,7 @@ class OllamaProvider:
         instructions: str,
         prompt: str,
         response_schema: dict | None = None
-    ) -> str:
+    ) -> LLMResult:
 
         response = self.client.chat(
             model=self.model,
