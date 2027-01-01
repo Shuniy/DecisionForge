@@ -5,6 +5,13 @@ import psycopg
 from pgvector import Vector
 from pgvector.psycopg import register_vector
 
+from app.rag.document import DocumentChunk
+from app.rag.embeddings import EmbeddingVector
+from app.rag.retrieval import (
+    RetrievedChunk,
+    validate_top_k
+)
+
 from app.rag.embeddings import EmbeddedChunk
 
 
@@ -79,3 +86,54 @@ class PostgresDocumentRepository:
                 )
 
         return document_id
+
+    def search(
+        self,
+        embedding: EmbeddingVector,
+        top_k: int = 5
+    ) -> list[RetrievedChunk]:
+
+        validate_top_k(top_k)
+
+        with psycopg.connect(
+            self.database_url,
+            connect_timeout=5
+        ) as conn:
+
+            register_vector(conn)
+
+            rows = conn.execute(
+                """
+                SELECT
+                    d.id,
+                    d.filename,
+                    c.page_number,
+                    c.chunk_index,
+                    c.content,
+                    c.embedding <=> %s AS distance
+                FROM document_chunks c
+                JOIN documents d ON d.id = c.document_id
+                WHERE c.embedding_model = %s
+                ORDER BY distance
+                LIMIT %s
+                """,
+                (
+                    Vector(embedding.values),
+                    embedding.model_id,
+                    top_k
+                )
+            ).fetchall()
+
+        return [
+            RetrievedChunk(
+                document_id=row[0],
+                chunk=DocumentChunk(
+                    filename=row[1],
+                    page_number=row[2],
+                    chunk_index=row[3],
+                    text=row[4]
+                ),
+                similarity=1.0 - float(row[5])
+            )
+            for row in rows
+        ]
