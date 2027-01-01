@@ -1,0 +1,33 @@
+main {
+  max-width: 760px;
+  margin: 60px auto;
+  padding: 24px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+textarea {
+  padding: 12px;
+  font: inherit;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  resize: vertical;
+}
+
+button {
+  padding: 12px;
+  color: white;
+  background: #2563eb;
+  border: none;
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+}
