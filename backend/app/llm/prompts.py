@@ -1,3 +1,7 @@
+import json
+
+from app.schemas.recommendation import RecommendationRequest
+
 RECOMMENDATION_INSTRUCTIONS = """
 You are an experienced software architect.
 
@@ -13,4 +17,25 @@ Follow these guidelines:
 Return the architecture name in the recommendation field.
 Include the explanation, alternatives and trade-offs
 in the reasoning field.
+
+Use previous conversation turns when provided.
+Focus on the latest user requirements.
+Treat previous recommendations as context,
+not necessarily verified facts.
 """.strip()
+
+def build_user_prompt(request: RecommendationRequest) -> str:
+
+    if not request.history:
+        return request.requirements
+
+    return json.dumps(
+        {
+            "previous_turns": [
+                turn.model_dump()
+                for turn in request.history
+            ],
+            "current_requirements": request.requirements
+        },
+        ensure_ascii=False
+    )

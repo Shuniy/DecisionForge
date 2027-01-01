@@ -1,7 +1,10 @@
 from typing import Optional
 
 from app.llm.provider import LLMProvider
-from app.llm.prompts import RECOMMENDATION_INSTRUCTIONS
+from app.llm.prompts import (
+    RECOMMENDATION_INSTRUCTIONS,
+    build_user_prompt
+)
 from app.schemas.recommendation import (
     RecommendationRequest,
     RecommendationResponse
@@ -29,7 +32,7 @@ class RecommendationService:
 
         answer = self.provider.generate(
             RECOMMENDATION_INSTRUCTIONS,
-            request.requirements,
+            build_user_prompt(request),
             response_schema=(
                 RecommendationResponse.model_json_schema()
             )

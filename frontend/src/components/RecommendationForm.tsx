@@ -1,25 +1,37 @@
 import { useState } from "react";
 import { getRecommendation } from "../services/recommendation";
-import type { RecommendationResponse } from "../types/recommendation";
+import type { ConversationTurn } from "../types/recommendation";
 
 export default function RecommendationForm() {
   const [requirements, setRequirements] = useState("");
-  const [result, setResult] = useState<RecommendationResponse | null>(null);
+  const [history, setHistory] = useState<ConversationTurn[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
 
     setLoading(true);
     setError("");
-    setResult(null);
 
     try {
-      const response = await getRecommendation({ requirements });
-      setResult(response);
+      const response = await getRecommendation({
+        requirements,
+        history: history.slice(-5)
+      });
+
+      setHistory(previous => [
+        ...previous,
+        { requirements, response }
+      ]);
+
+      setRequirements("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Request failed");
+      setError(
+        err instanceof Error ? err.message : "Request failed"
+      );
     } finally {
       setLoading(false);
     }
@@ -27,33 +39,45 @@ export default function RecommendationForm() {
 
   return (
     <>
+      {history.map((turn, index) => (
+        <section className="result" key={index}>
+          <p><strong>You:</strong> {turn.requirements}</p>
+
+          <h2>{turn.response.recommendation}</h2>
+          <p>{turn.response.reasoning}</p>
+        </section>
+      ))}
+
       <form onSubmit={handleSubmit}>
-        <label htmlFor="requirements">System requirements</label>
+        <label htmlFor="requirements">
+          System requirements or follow-up question
+        </label>
 
         <textarea
           id="requirements"
           value={requirements}
-          onChange={(event) => setRequirements(event.target.value)}
-          placeholder="Describe the system you want to build..."
+          onChange={event => setRequirements(event.target.value)}
           rows={6}
           minLength={10}
           maxLength={5000}
+          disabled={loading}
           required
         />
 
         <button type="submit" disabled={loading}>
           {loading ? "Generating..." : "Generate recommendation"}
         </button>
+
+        <button
+          type="button"
+          disabled={loading}
+          onClick={() => setHistory([])}
+        >
+          New conversation
+        </button>
       </form>
 
       {error && <p role="alert">{error}</p>}
-
-      {result && (
-        <section className="result">
-          <h2>{result.recommendation}</h2>
-          <p>{result.reasoning}</p>
-        </section>
-      )}
     </>
   );
 }
