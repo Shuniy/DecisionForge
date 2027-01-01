@@ -91,7 +91,17 @@ def get_rag_service(
             detail="Knowledge database is not configured."
         )
 
-    return RAGService(
-        provider=get_embedding_provider(),
-        repository=PostgresDocumentRepository(database_url)
-    )
+    try:
+        return RAGService(
+            provider=get_embedding_provider(),
+            repository=PostgresDocumentRepository(database_url),
+            min_similarity=float(
+                os.getenv("RAG_MIN_SIMILARITY", "0.45")
+            )
+        )
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="RAG configuration is invalid."
+        ) from exc

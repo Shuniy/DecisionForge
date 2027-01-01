@@ -32,7 +32,7 @@ def build_user_prompt(request: RecommendationRequest) -> str:
     return json.dumps(
         {
             "previous_turns": [
-                turn.model_dump()
+                turn.model_dump(exclude={"response": {"citations"}})
                 for turn in request.history
             ],
             "current_requirements": request.requirements
@@ -52,5 +52,10 @@ Do not attribute unsupported claims to the retrieved evidence.
 If the evidence is unavailable or insufficient, state this
 clearly and distinguish general knowledge from document facts.
 
-Keep the required JSON response structure unchanged.
+Return citation_ids containing only source IDs from the
+current retrieved_evidence that support your recommendation.
+
+Do not invent source IDs or cite previous conversation sources.
+Return an empty citation_ids list if no retrieved evidence
+supports the recommendation.
 """.strip()

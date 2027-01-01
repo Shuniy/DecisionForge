@@ -86,3 +86,49 @@ def test_retrieval_failure():
                 requirements="Which database should I use?"
             )
         )
+
+from app.rag.service import InvalidCitationError
+
+
+def test_threshold_and_citation_validation():
+    repository = Mock()
+
+    repository.search.return_value = [
+        RetrievedChunk(
+            document_id=uuid4(),
+            chunk=DocumentChunk(
+                "architecture.pdf", 2, 0, "Relevant evidence."
+            ),
+            similarity=0.85
+        ),
+        RetrievedChunk(
+            document_id=uuid4(),
+            chunk=DocumentChunk(
+                "unrelated.pdf", 1, 0, "Unrelated evidence."
+            ),
+            similarity=0.15
+        )
+    ]
+
+    service = RAGService(
+        make_provider(),
+        repository,
+        min_similarity=0.45
+    )
+
+    context = service.build_context(
+        RecommendationRequest(
+            requirements="Which architecture should I use?"
+        )
+    )
+
+    assert len(context.sources) == 1
+    assert "Unrelated evidence" not in context.prompt
+
+    citations = context.resolve_citations(["S1"])
+
+    assert citations[0].filename == "architecture.pdf"
+    assert citations[0].page_number == 2
+
+    with pytest.raises(InvalidCitationError):
+        context.resolve_citations(["S9"])

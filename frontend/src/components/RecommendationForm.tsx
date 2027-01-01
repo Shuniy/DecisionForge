@@ -46,6 +46,30 @@ export default function RecommendationForm() {
 
           <h2>{turn.response.recommendation}</h2>
           <p>{turn.response.reasoning}</p>
+          {(turn.response.citations ?? []).length > 0 && (
+            <div>
+              <h3>Sources</h3>
+
+              <ul>
+                {turn.response.citations?.map(source => (
+                  <li key={source.source_id}>
+                    <strong>
+                      {source.source_id}: {source.filename}
+                    </strong>
+
+                    {source.page_number !== null &&
+                      ` — Page ${source.page_number}`}
+
+                    <p>{source.excerpt}</p>
+
+                    <small>
+                      Similarity: {source.similarity.toFixed(3)}
+                    </small>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
       ))}
 

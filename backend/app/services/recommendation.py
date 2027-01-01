@@ -10,6 +10,13 @@ from app.schemas.recommendation import (
     RecommendationResponse
 )
 
+from app.schemas.recommendation import (
+    RAGGeneratedResponse,
+    CitedRecommendationResponse
+)
+
+from app.rag.service import InvalidCitationError
+
 from pydantic import ValidationError
 
 from app.rag.service import RAGService
@@ -49,10 +56,16 @@ class RecommendationService:
             )
 
         instructions = RECOMMENDATION_INSTRUCTIONS
+        response_schema = RecommendationResponse.model_json_schema()
+        rag_context = None
 
         if self.rag_service is not None:
-            prompt = self.rag_service.build_prompt(request)
+            rag_context = self.rag_service.build_context(request)
+
+            prompt = rag_context.prompt
             instructions += "\n\n" + RAG_INSTRUCTIONS
+            response_schema = RAGGeneratedResponse.model_json_schema()
+
         else:
             prompt = build_user_prompt(request)
 
@@ -63,7 +76,7 @@ class RecommendationService:
                 self.provider,
                 instructions,
                 prompt,
-                response_schema=RecommendationResponse.model_json_schema(),
+                response_schema=response_schema,
                 generation_limiter=self.generation_limiter
             )
 
@@ -91,10 +104,23 @@ class RecommendationService:
         )
 
         try:
-            return RecommendationResponse.model_validate_json(
+            if rag_context is None:
+                return RecommendationResponse.model_validate_json(
+                    result.text
+                )
+
+            generated = RAGGeneratedResponse.model_validate_json(
                 result.text
             )
 
-        except ValidationError as exc:
-            logger.warning("Invalid structured LLM response")
+            return CitedRecommendationResponse(
+                recommendation=generated.recommendation,
+                reasoning=generated.reasoning,
+                citations=rag_context.resolve_citations(
+                    generated.citation_ids
+                )
+            )
+
+        except (ValidationError, InvalidCitationError) as exc:
+            logger.warning("Invalid structured LLM response or citation")
             raise LLMError("invalid_response") from exc
