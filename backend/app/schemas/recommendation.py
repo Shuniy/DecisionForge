@@ -1,8 +1,13 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, ConfigDict
 
 
 class RecommendationRequest(BaseModel):
-    requirements: str
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    requirements: str = Field(
+        min_length=10,
+        max_length=5000
+    )
 
 
 class RecommendationResponse(BaseModel):
