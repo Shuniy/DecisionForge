@@ -19,7 +19,7 @@ def get_recommendation_service() -> RecommendationService:
                     "OLLAMA_HOST", "http://localhost:11434"
                 ),
                 model=os.getenv(
-                    "OLLAMA_MODEL", "qwen2.5:3b"
+                    "OLLAMA_MODEL", "qwen3.5:4b"
                 ),
                 timeout_seconds=int(os.getenv("OLLAMA_TIMEOUT_SECONDS", "120"))
             )
