@@ -1,33 +1,33 @@
 {
-  "model": "llama3.2:latest",
+  "model": "qwen3.5:4b",
   "results": [
     {
       "history_turns": 0,
       "prompt_characters": 33,
-      "input_tokens": 143,
-      "output_tokens": 218,
-      "latency_ms": 5614.26
+      "input_tokens": 148,
+      "output_tokens": 310,
+      "latency_ms": 12841.19
     },
     {
       "history_turns": 1,
       "prompt_characters": 251,
-      "input_tokens": 195,
-      "output_tokens": 342,
-      "latency_ms": 5376.96
+      "input_tokens": 203,
+      "output_tokens": 190,
+      "latency_ms": 4723.18
     },
     {
       "history_turns": 3,
       "prompt_characters": 591,
-      "input_tokens": 275,
-      "output_tokens": 222,
-      "latency_ms": 3714.16
+      "input_tokens": 289,
+      "output_tokens": 162,
+      "latency_ms": 4041.12
     },
     {
       "history_turns": 5,
       "prompt_characters": 931,
-      "input_tokens": 355,
-      "output_tokens": 181,
-      "latency_ms": 3048.06
+      "input_tokens": 375,
+      "output_tokens": 230,
+      "latency_ms": 5646.99
     }
   ]
 }
