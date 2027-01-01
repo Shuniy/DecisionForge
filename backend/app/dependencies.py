@@ -7,10 +7,15 @@ from app.llm.ollama_provider import OllamaProvider
 from app.llm.gemini_provider import GeminiProvider
 from app.services.recommendation import RecommendationService
 
+from app.rag.embedding_providers import get_embedding_provider
+from app.rag.repository import PostgresDocumentRepository
+from app.rag.service import RAGService
+
 
 def get_recommendation_service() -> RecommendationService:
 
     provider = os.getenv("LLM_PROVIDER", "mock")
+    rag_service = get_rag_service(provider)
 
     if provider == "ollama":
         return RecommendationService(
@@ -21,8 +26,11 @@ def get_recommendation_service() -> RecommendationService:
                 model=os.getenv(
                     "OLLAMA_MODEL", "qwen3.5:4b"
                 ),
-                timeout_seconds=int(os.getenv("OLLAMA_TIMEOUT_SECONDS", "120"))
-            )
+                timeout_seconds=int(
+                    os.getenv("OLLAMA_TIMEOUT_SECONDS", "120")
+                )
+            ),
+            rag_service=rag_service
         )
 
     if provider == "gemini":
@@ -55,3 +63,35 @@ def get_recommendation_service() -> RecommendationService:
         return RecommendationService()
 
     raise ValueError(f"Unsupported LLM provider: {provider}")
+
+
+def get_rag_service(
+    llm_provider: str
+) -> RAGService | None:
+
+    enabled = os.getenv("RAG_ENABLED", "false").lower() == "true"
+
+    if not enabled or llm_provider == "mock":
+        return None
+
+    if (
+        llm_provider != "ollama"
+        or os.getenv("EMBEDDING_PROVIDER", "ollama") != "ollama"
+    ):
+        raise HTTPException(
+            status_code=503,
+            detail="RAG is currently enabled only in local Ollama mode."
+        )
+
+    database_url = os.getenv("DATABASE_URL")
+
+    if not database_url:
+        raise HTTPException(
+            status_code=503,
+            detail="Knowledge database is not configured."
+        )
+
+    return RAGService(
+        provider=get_embedding_provider(),
+        repository=PostgresDocumentRepository(database_url)
+    )

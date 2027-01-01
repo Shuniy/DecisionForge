@@ -14,6 +14,7 @@ from fastapi.responses import JSONResponse
 
 from app.llm.errors import LLMError
 from app.usage import UsageLimitExceeded
+from app.rag.service import RAGError
 
 app = FastAPI(
     title="DecisionForge",
@@ -37,6 +38,19 @@ async def handle_llm_error(
         status_code=status_codes[exc.code],
         content={
             "code": exc.code,
+            "detail": str(exc)
+        }
+    )
+
+@app.exception_handler(RAGError)
+async def handle_rag_error(
+    request: Request,
+    exc: RAGError
+):
+    return JSONResponse(
+        status_code=503,
+        content={
+            "code": "retrieval_unavailable",
             "detail": str(exc)
         }
     )

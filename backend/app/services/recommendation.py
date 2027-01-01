@@ -12,6 +12,9 @@ from app.schemas.recommendation import (
 
 from pydantic import ValidationError
 
+from app.rag.service import RAGService
+from app.llm.prompts import RAG_INSTRUCTIONS
+
 from app.llm.errors import LLMError
 from app.llm.execution import generate_with_retry
 from app.usage import UsageLimiter
@@ -27,10 +30,12 @@ class RecommendationService:
     def __init__(
         self,
         provider: Optional[LLMProvider] = None,
-        generation_limiter: UsageLimiter | None = None
+        generation_limiter: UsageLimiter | None = None,
+        rag_service: RAGService | None = None
     ):
         self.provider = provider
         self.generation_limiter = generation_limiter
+        self.rag_service = rag_service
 
     def recommend(
         self,
@@ -43,14 +48,20 @@ class RecommendationService:
                 reasoning="Placeholder recommendation for development."
             )
 
-        prompt = build_user_prompt(request)
+        instructions = RECOMMENDATION_INSTRUCTIONS
+
+        if self.rag_service is not None:
+            prompt = self.rag_service.build_prompt(request)
+            instructions += "\n\n" + RAG_INSTRUCTIONS
+        else:
+            prompt = build_user_prompt(request)
 
         start = perf_counter()
 
         try:
             result = generate_with_retry(
                 self.provider,
-                RECOMMENDATION_INSTRUCTIONS,
+                instructions,
                 prompt,
                 response_schema=RecommendationResponse.model_json_schema(),
                 generation_limiter=self.generation_limiter
