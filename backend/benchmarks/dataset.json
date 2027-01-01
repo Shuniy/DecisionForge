@@ -1,0 +1,38 @@
+[
+  {
+    "id": "small_application",
+    "requirements": "Design an e-commerce application for 10000 users with three developers and a limited budget.",
+    "review_points": [
+      "Architecture simplicity",
+      "Maintainability",
+      "Operating costs"
+    ]
+  },
+  {
+    "id": "high_traffic",
+    "requirements": "Design a system supporting one million daily active users with unpredictable traffic spikes.",
+    "review_points": [
+      "Horizontal scaling",
+      "Caching",
+      "Load balancing"
+    ]
+  },
+  {
+    "id": "document_processing",
+    "requirements": "Design a platform that processes thousands of uploaded PDF documents asynchronously.",
+    "review_points": [
+      "Background workers",
+      "Message queues",
+      "Failure handling"
+    ]
+  },
+  {
+    "id": "incomplete_requirements",
+    "requirements": "Design a scalable application for my business.",
+    "review_points": [
+      "Missing requirements",
+      "Explicit assumptions",
+      "Avoiding unsupported claims"
+    ]
+  }
+]
