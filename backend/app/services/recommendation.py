@@ -1,6 +1,7 @@
 from typing import Optional
 
 from app.llm.provider import LLMProvider
+from app.llm.prompts import RECOMMENDATION_INSTRUCTIONS
 from app.schemas.recommendation import (
     RecommendationRequest,
     RecommendationResponse
@@ -26,15 +27,8 @@ class RecommendationService:
                 reasoning="Placeholder recommendation for development."
             )
 
-        instructions = (
-            "You are a software architect. "
-            "Recommend a suitable architecture based on "
-            "the user's requirements. Explain trade-offs "
-            "and state important assumptions."
-        )
-
         answer = self.provider.generate(
-            instructions,
+            RECOMMENDATION_INSTRUCTIONS,
             request.requirements
         ).strip()
 
