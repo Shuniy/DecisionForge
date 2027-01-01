@@ -1,0 +1,81 @@
+from uuid import UUID, uuid4
+
+import psycopg
+
+from pgvector import Vector
+from pgvector.psycopg import register_vector
+
+from app.rag.embeddings import EmbeddedChunk
+
+
+class PostgresDocumentRepository:
+
+    def __init__(self, database_url: str):
+        self.database_url = database_url
+
+    def save_document(
+        self,
+        chunks: list[EmbeddedChunk]
+    ) -> UUID:
+
+        if not chunks:
+            raise ValueError("No chunks to save.")
+
+        filename = chunks[0].chunk.filename
+        model_id = chunks[0].embedding.model_id
+
+        if any(
+            item.chunk.filename != filename
+            or item.embedding.model_id != model_id
+            for item in chunks
+        ):
+            raise ValueError(
+                "Chunks must belong to one document and model."
+            )
+
+        document_id = uuid4()
+
+        rows = [
+            (
+                document_id,
+                item.chunk.chunk_index,
+                item.chunk.page_number,
+                item.chunk.text,
+                item.embedding.model_id,
+                Vector(item.embedding.values)
+            )
+            for item in chunks
+        ]
+
+        with psycopg.connect(
+            self.database_url,
+            connect_timeout=5
+        ) as conn:
+
+            register_vector(conn)
+
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    """
+                    INSERT INTO documents (id, filename)
+                    VALUES (%s, %s)
+                    """,
+                    (document_id, filename)
+                )
+
+                cursor.executemany(
+                    """
+                    INSERT INTO document_chunks (
+                        document_id,
+                        chunk_index,
+                        page_number,
+                        content,
+                        embedding_model,
+                        embedding
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s)
+                    """,
+                    rows
+                )
+
+        return document_id

@@ -5,3 +5,5 @@ ollama
 httpx
 python-dotenv
 pypdf
+psycopg[binary]
+pgvector
