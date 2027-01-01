@@ -1,15 +1,31 @@
+import os
+
 from google import genai
 from app.llm.result import LLMResult
+from google.genai import types
 
 class GeminiProvider:
+
+    timeout_seconds=int(
+        os.getenv("GEMINI_TIMEOUT_SECONDS", "30")
+    )
 
     def __init__(
         self,
         api_key: str,
         model: str,
-        free_tier: bool = False
+        free_tier: bool = False,
+        timeout_seconds: int = 30
     ):
-        self.client = genai.Client(api_key=api_key)
+        self.client = genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(
+                timeout=timeout_seconds * 1000,
+                retry_options=types.HttpRetryOptions(
+                    attempts=1
+                )
+            )
+        )
         self.model = model
         self.free_tier = free_tier
 

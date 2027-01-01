@@ -9,10 +9,36 @@ import logging
 
 logging.basicConfig(level=logging.INFO)
 
+from fastapi import Request
+from fastapi.responses import JSONResponse
+
+from app.llm.errors import LLMError
+
 app = FastAPI(
     title="DecisionForge",
     version="0.1.0"
 )
+
+@app.exception_handler(LLMError)
+async def handle_llm_error(
+    request: Request,
+    exc: LLMError
+):
+    status_codes = {
+        "quota": 429,
+        "unavailable": 503,
+        "timeout": 504,
+        "invalid_response": 502,
+        "provider_error": 502
+    }
+
+    return JSONResponse(
+        status_code=status_codes[exc.code],
+        content={
+            "code": exc.code,
+            "detail": str(exc)
+        }
+    )
 
 app.add_middleware(
     CORSMiddleware,

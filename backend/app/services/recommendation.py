@@ -10,6 +10,11 @@ from app.schemas.recommendation import (
     RecommendationResponse
 )
 
+from pydantic import ValidationError
+
+from app.llm.errors import LLMError
+from app.llm.execution import generate_with_retry
+
 import logging
 from time import perf_counter
 
@@ -39,11 +44,21 @@ class RecommendationService:
 
         start = perf_counter()
 
-        result = self.provider.generate(
-            RECOMMENDATION_INSTRUCTIONS,
-            prompt,
-            response_schema=RecommendationResponse.model_json_schema()
-        )
+        try:
+            result = generate_with_retry(
+                self.provider,
+                RECOMMENDATION_INSTRUCTIONS,
+                prompt,
+                response_schema=RecommendationResponse.model_json_schema()
+            )
+
+        except LLMError as exc:
+            logger.warning(
+                "llm_error=%s latency_ms=%.2f",
+                exc.code,
+                (perf_counter() - start) * 1000
+            )
+            raise
 
         latency_ms = (perf_counter() - start) * 1000
 
@@ -60,4 +75,11 @@ class RecommendationService:
             result.estimated_api_cost_usd
         )
 
-        return RecommendationResponse.model_validate_json(result.text)
+        try:
+            return RecommendationResponse.model_validate_json(
+                result.text
+            )
+
+        except ValidationError as exc:
+            logger.warning("Invalid structured LLM response")
+            raise LLMError("invalid_response") from exc

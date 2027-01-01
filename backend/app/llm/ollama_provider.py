@@ -1,4 +1,5 @@
 import logging
+import os
 
 from ollama import Client
 from app.llm.result import LLMResult
@@ -8,8 +9,20 @@ logger = logging.getLogger(__name__)
 
 class OllamaProvider:
 
-    def __init__(self, host: str, model: str):
-        self.client = Client(host=host)
+    timeout_seconds=int(
+        os.getenv("OLLAMA_TIMEOUT_SECONDS", "120")
+    )
+
+    def __init__(
+        self,
+        host: str,
+        model: str,
+        timeout_seconds: int = 120
+    ):
+        self.client = Client(
+            host=host,
+            timeout=timeout_seconds
+        )
         self.model = model
 
     def generate(

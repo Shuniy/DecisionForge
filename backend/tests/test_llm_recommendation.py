@@ -5,6 +5,7 @@ from pydantic import ValidationError
 from app.schemas.recommendation import RecommendationRequest
 from app.services.recommendation import RecommendationService
 from app.llm.result import LLMResult
+from app.llm.errors import LLMError
 
 def mock_result(text: str) -> LLMResult:
     return LLMResult(
@@ -51,7 +52,7 @@ def test_invalid_llm_output(output):
 
     service = RecommendationService(provider)
 
-    with pytest.raises(ValidationError):
+    with pytest.raises(LLMError) as exc:
         service.recommend(
             RecommendationRequest(
                 requirements="Design an e-commerce application."

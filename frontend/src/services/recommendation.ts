@@ -20,7 +20,13 @@ export async function getRecommendation(
   );
 
   if (!response.ok) {
-    throw new Error(`Request failed (${response.status})`);
+    const body = await response.json().catch(() => null);
+
+    throw new Error(
+      typeof body?.detail === "string"
+        ? body.detail
+        : `Request failed (${response.status})`
+    );
   }
 
   return await response.json();
