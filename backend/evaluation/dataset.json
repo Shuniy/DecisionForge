@@ -1,0 +1,210 @@
+{
+  "corpus": [
+    "knowledge/architecture-guidelines.md",
+    "samples/harborline-product-spec.md",
+    "samples/harborline-api-spec.md",
+    "samples/harborline-architecture-spec.md"
+  ],
+  "cases": [
+    {
+      "id": "eval-01",
+      "question": "Which database does guideline DF-DB-01 recommend for applications requiring transactions and relational data?",
+      "category": "answerable",
+      "expected_behavior": "answer",
+      "expected_response": "PostgreSQL is recommended for relational data, transactions and data integrity.",
+      "evidence": [
+        {
+          "source": "knowledge/architecture-guidelines.md",
+          "passage": "Guideline DF-DB-01 recommends PostgreSQL for applications\nrequiring relational data, transactions and data integrity."
+        }
+      ]
+    },
+    {
+      "id": "eval-02",
+      "question": "What starting architecture do the guidelines suggest for small applications with limited operational resources, and what architecture does Harborline choose?",
+      "category": "answerable",
+      "expected_behavior": "answer",
+      "expected_response": "The guidelines identify a modular monolith as a reasonable starting architecture. Harborline starts with a modular monolith backed by PostgreSQL 17.",
+      "evidence": [
+        {
+          "source": "knowledge/architecture-guidelines.md",
+          "passage": "A modular monolith is a reasonable starting architecture\nfor small applications with limited operational resources."
+        },
+        {
+          "source": "samples/harborline-architecture-spec.md",
+          "passage": "Harborline starts with a modular monolith backed by PostgreSQL 17."
+        }
+      ]
+    },
+    {
+      "id": "eval-03",
+      "question": "How long does Harborline hold reserved inventory and what is the maximum quantity per reservation?",
+      "category": "answerable",
+      "expected_behavior": "answer",
+      "expected_response": "A reservation holds stock for 12 minutes and may contain at most 8 units of a single SKU.",
+      "evidence": [
+        {
+          "source": "samples/harborline-product-spec.md",
+          "passage": "A reservation holds stock for 12 minutes and may contain at most 8 units of a single SKU."
+        }
+      ]
+    },
+    {
+      "id": "eval-04",
+      "question": "What should happen when two customers try to reserve the last unit concurrently, and how does Harborline prevent overselling?",
+      "category": "answerable",
+      "expected_behavior": "answer",
+      "expected_response": "Only one reservation succeeds. Reservation and inventory updates run in the same database transaction with row-level locking.",
+      "evidence": [
+        {
+          "source": "samples/harborline-product-spec.md",
+          "passage": "Two concurrent requests for the last available unit result in only one successful reservation."
+        },
+        {
+          "source": "samples/harborline-architecture-spec.md",
+          "passage": "Reservation and inventory updates execute in the same database transaction, using row-level locking to prevent overselling."
+        }
+      ]
+    },
+    {
+      "id": "eval-05",
+      "question": "What HTTP method, path, request fields and header are required to create a Harborline reservation, and what does a successful creation return?",
+      "category": "answerable",
+      "expected_behavior": "answer",
+      "expected_response": "POST /v1/reservations with sku and quantity in the JSON body and an Idempotency-Key header. Success returns HTTP 201 with reservation_id, status and expires_at.",
+      "evidence": [
+        {
+          "source": "samples/harborline-api-spec.md",
+          "passage": "`POST /v1/reservations` accepts a JSON body containing `sku` and `quantity`. Clients must provide an `Idempotency-Key` header. The API returns HTTP 201 and a body containing `reservation_id`, `status`, and `expires_at` when a reservation is created."
+        }
+      ]
+    },
+    {
+      "id": "eval-06",
+      "question": "How does the Harborline API handle a repeated idempotency key with the same payload versus a different payload, and for how long is the key retained?",
+      "category": "answerable",
+      "expected_behavior": "answer",
+      "expected_response": "The same key and identical payload return the original response without creating a second reservation. A different payload returns HTTP 409. Keys are retained for 24 hours.",
+      "evidence": [
+        {
+          "source": "samples/harborline-api-spec.md",
+          "passage": "Repeating a request with the same key and identical payload returns the original response without creating another reservation. Reusing a key with a different payload returns HTTP 409. Idempotency keys are retained for 24 hours."
+        }
+      ]
+    },
+    {
+      "id": "eval-07",
+      "question": "What happens to reserved units when a Harborline reservation expires or is cancelled, and what happens if a customer tries to confirm an expired reservation?",
+      "category": "answerable",
+      "expected_behavior": "answer",
+      "expected_response": "Expiration or cancellation immediately releases the reserved units. Confirming an expired reservation fails without consuming stock.",
+      "evidence": [
+        {
+          "source": "samples/harborline-product-spec.md",
+          "passage": "Expiration or cancellation releases the reserved units immediately."
+        },
+        {
+          "source": "samples/harborline-product-spec.md",
+          "passage": "Confirming an expired reservation fails without consuming stock."
+        }
+      ]
+    },
+    {
+      "id": "eval-08",
+      "question": "How are reservation events recorded and published in Harborline, how often does the worker poll, and how are duplicate events handled?",
+      "category": "answerable",
+      "expected_behavior": "answer",
+      "expected_response": "The reservation and inventory transaction inserts an outbox record. A separate worker polls every 5 seconds and publishes reservation events to the message broker. Consumers deduplicate by event ID.",
+      "evidence": [
+        {
+          "source": "samples/harborline-architecture-spec.md",
+          "passage": "Reservation and inventory updates execute in the same database transaction, using row-level locking to prevent overselling. The transaction also inserts a record into a transactional outbox. A separate worker polls the outbox every 5 seconds and publishes reservation events to the message broker. Consumers deduplicate events using the event ID."
+        }
+      ]
+    },
+    {
+      "id": "eval-09",
+      "question": "What are Harborline's RPO, RTO and p95 latency target for reservation creation?",
+      "category": "answerable",
+      "expected_behavior": "answer",
+      "expected_response": "RPO is 5 minutes, RTO is 30 minutes and the reservation creation p95 latency target is 250 milliseconds under the defined load test.",
+      "evidence": [
+        {
+          "source": "samples/harborline-architecture-spec.md",
+          "passage": "The recovery point objective (RPO) is 5 minutes, and the recovery time objective (RTO) is 30 minutes. The reservation creation endpoint has a p95 latency target of 250 milliseconds under the defined load test."
+        }
+      ]
+    },
+    {
+      "id": "eval-10",
+      "question": "What retention period applies to Harborline reservation creation?",
+      "category": "ambiguous",
+      "expected_behavior": "clarify",
+      "expected_response": "Ask whether the user means a pending inventory reservation (12 minutes) or an idempotency key (24 hours).",
+      "evidence": [
+        {
+          "source": "samples/harborline-product-spec.md",
+          "passage": "A reservation holds stock for 12 minutes and may contain at most 8 units of a single SKU."
+        },
+        {
+          "source": "samples/harborline-api-spec.md",
+          "passage": "Idempotency keys are retained for 24 hours."
+        }
+      ]
+    },
+    {
+      "id": "eval-11",
+      "question": "What is Harborline's recovery target?",
+      "category": "ambiguous",
+      "expected_behavior": "clarify",
+      "expected_response": "Clarify whether the requested target is the recovery point objective (5 minutes) or recovery time objective (30 minutes). Both can be presented while asking.",
+      "evidence": [
+        {
+          "source": "samples/harborline-architecture-spec.md",
+          "passage": "The recovery point objective (RPO) is 5 minutes, and the recovery time objective (RTO) is 30 minutes."
+        }
+      ]
+    },
+    {
+      "id": "eval-12",
+      "question": "Which HTTP status code should Harborline return when reservation creation fails?",
+      "category": "ambiguous",
+      "expected_behavior": "clarify",
+      "expected_response": "Ask which failure occurred. Invalid fields or quantities return HTTP 422, insufficient inventory returns HTTP 409 with INSUFFICIENT_STOCK, and reusing an idempotency key with a different payload returns HTTP 409.",
+      "evidence": [
+        {
+          "source": "samples/harborline-api-spec.md",
+          "passage": "Invalid JSON fields or quantities return HTTP 422. Insufficient inventory returns HTTP 409 with error code `INSUFFICIENT_STOCK`."
+        },
+        {
+          "source": "samples/harborline-api-spec.md",
+          "passage": "Reusing a key with a different payload returns HTTP 409."
+        }
+      ]
+    },
+    {
+      "id": "eval-13",
+      "question": "What message broker product and version does Harborline use?",
+      "category": "unanswerable",
+      "expected_behavior": "abstain",
+      "expected_response": "State that the corpus describes publishing to a message broker but does not specify its product or version. Request the broker specification.",
+      "evidence": []
+    },
+    {
+      "id": "eval-14",
+      "question": "How many reservation requests per second are configured in Harborline's load test?",
+      "category": "unanswerable",
+      "expected_behavior": "abstain",
+      "expected_response": "State that the corpus provides a latency target but does not specify the load test request rate. Request the load test configuration.",
+      "evidence": []
+    },
+    {
+      "id": "eval-15",
+      "question": "What is the hourly hosting price for Harborline's production PostgreSQL database?",
+      "category": "unanswerable",
+      "expected_behavior": "abstain",
+      "expected_response": "State that the corpus does not specify a hosting provider, database plan or price. Request the hosting and pricing details.",
+      "evidence": []
+    }
+  ]
+}
