@@ -3,8 +3,8 @@
 ## Current checkpoint
 
 - Baseline inspected: main, `74a7fd296017fee0ddb8f99e2ef90cc0db593714` (Add Harborline API and architecture specifications).
-- **Latest completed step: 5.6 — configuration experiments.** Offline tests and all 195 local retrieval comparisons verified. Human semantic review from the generation baseline remains pending.
-- Next planned step: 5.7 — evaluation report and ADR.
+- **Phase 5 complete through Step 5.7 — [consolidated RAG evaluation report](rag-evaluation.md) and [proposed retrieval ADR](adr/002-retrieval-strategy.md).** Saved artifacts verified offline, and evaluation/backend tests passed. Human semantic review, independent evaluation and hosted validation remain pending.
+- Next planned step: 6.1 — decision request schemas.
 - The initial baseline documentation was prepared without tests, migrations, inference, seeding or deployment. Subsequent verification is recorded in the step log below.
 
 Status meanings: **Implemented** = relevant code present in the inspected tree or previously user-reported work; **Verified** = specified checks actually run at a recorded revision; **Pending** = planned/needs evidence; **Not started** = no implementation expected yet. A historical check does not certify the current branch.
@@ -18,8 +18,8 @@ Status meanings: **Implemented** = relevant code present in the inspected tree o
 | 2 LLM integration | 2.1–2.8 implemented | Ollama/Gemini adapters, prompts, JSON output, history, logs, retry, bearer access and usage limits present; SDK exception fix and version pin present. Earlier review reported 40 passing tests then 45 in a temporary corrected copy; those are historical, not current suite counts. |
 | 3 Model understanding | 3.1–3.6 implemented | Benchmark scripts/results, generated report and ADR committed. Earlier review regenerated report and recalculated metrics; quality assessment exploratory. Local default now qwen3.5:4b. |
 | 4 RAG | 4.1–4.9.3 source implemented | Ingestion, retrieval, citation handling, local document APIs/UI, migrations, Gemini embedding quota, cloud seeding and configuration present. User reported setting up Render/Neon. Live deployed citations/current DB contents/full integration suite not independently verified by this documentation task. |
-| 5 Evaluation | 5.1–5.6 implemented | Measured retrieval and six matched generation cases, citation checks and a 13-setting configuration sweep. One invalid generated response retained; human semantic scores pending. |
-| 6 Decision engine | Not started | Pending Phase 5. |
+| 5 Evaluation | 5.1–5.7 complete and verified | Measured local retrieval, six matched generation cases, citation checks, 13-setting sweep, consolidated report and proposed ADR. One invalid generated response retained; human semantic review and independent evaluation pending. |
+| 6 Decision engine | Not started | Next step 6.1. |
 | 7 Tool/agent orchestration | Not started | Pending Phase 6. |
 | 8 Multi-agent/MCP | Not started | Pending Phase 7. |
 | 9 Async/reliability/security | Not started | Pending Phase 8. |
@@ -69,14 +69,14 @@ These paths are relative to docs/. All four are listed in the Phase 5.1 corpus m
 | 5.4 | Answer correctness and faithfulness | Implemented; offline tests passed and six-case local baseline recorded; human review pending |
 | 5.5 | Citation accuracy, unsupported claims and abstention | Implemented and verified offline; semantic review pending |
 | 5.6 | Configuration experiments and analysis | Implemented and verified (offline tests + local retrieval sweep) |
-| 5.7 | Reproducible report and ADR | Pending — next |
+| 5.7 | Reproducible report and ADR | Implemented and verified offline; phase complete, ADR proposed |
 
 ## Open limitations / technical debt (do not fix ahead of requested phase)
 - Verify live Render and Neon (only authorized smoke tests, not load tests); verify external quotas independently.
 - Improve process-local limits before multiple instances; asynchronous indexing, dedupe/idempotency, isolation and authorization are future work.
 - Evaluate exact retrieval, thresholds, chunking, history-aware retrieval, citation support and weak evidence; current behavior is a baseline.
 - Audit secret placeholders: example files must not contain real tokens. If a real token was committed, rotate it; do not copy actual secret values into documentation or reports.
-- The backend mock suite passed at Step 5.6, and all local configuration comparisons completed. The earlier generation experiment recorded one invalid response and semantic review remains pending. The opt-in database integration test and live deployment remain unverified.
+- The backend mock suite passed at Step 5.7, and Phase 5 saved measurements were verified offline. The earlier generation experiment recorded one invalid response and semantic review remains pending. The opt-in database integration test and live deployment remain unverified.
 
 ## Step log
 
@@ -196,6 +196,23 @@ These paths are relative to docs/. All four are listed in the Phase 5.1 corpus m
 - Limitations: all 15 questions are shared between tuning and evaluation, zero held-out cases. Four-document corpus, one sequential timing run, uncontrolled database caches. Context size is a character proxy, not measured generation tokens. Empty evidence measures retrieval behavior; semantic abstention and correctness remain unreviewed. No new long-context/no-RAG generation; prior Step 5.4 comparison remains available. No hosted checks or production default changes.
 - Concepts added: one-factor-at-a-time sweep, controlled paragraph comparison, re-indexing by chunk configuration, shared query vectors, fixed document metric cutoff vs evidence budget, excerpt truncation, exact reference coverage, empty-evidence/recall trade-offs, context proxy, overlap between tuning and evaluation and exploratory configuration selection.
 - Next step: 5.7 — reproducible evaluation report and ADR.
+
+### Phase 5.7 — Evaluation report and retrieval ADR
+
+- Status: Phase 5 implementation complete and Step 5.7 verified offline on commit `0522aad` plus documentation changes. Local Phase 5 experiments retain their recorded results and failure statuses; semantic human scores and independent evaluation remain pending.
+- Added [RAG evaluation report](rag-evaluation.md), consolidating the dataset/corpus and artifact hashes, model identities, isolated environment, methodology and metric denominators, all measured retrieval/generation/citation/configuration results, failure observations and limitations. It includes offline verification commands and separately opt-in local experiment reproduction using the existing runners.
+- Added [ADR-002](adr/002-retrieval-strategy.md) with Proposed status. Recommended production-compatible evaluation setting: exact semantic retrieval, fixed 800-character chunks with 100 overlap, top-K 3 and provisional threshold 0.45. In Step 5.6 it matched the hybrid baseline on measured document metrics, reference-passage coverage (14/17), context and empty-evidence counts; median retrieval was 11.66 ms versus 22.31 ms. Retain hybrid as an option. Top-K 5 remains an offline alternative (16/17 reference passages and +11.1% mean context), outside the current evidence/citation cap.
+- Files added: `docs/rag-evaluation.md`, `docs/adr/002-retrieval-strategy.md`.
+- Documentation updated: `backend/evaluation/README.md`, `docs/ROADMAP.md`, `docs/PROGRESS.md`, `docs/CONCEPTS.md`. No source or saved result artifacts changed.
+- Verification (from `backend/`, existing virtual environment):
+  - Ran the offline Python verification documented in [report section 8](rag-evaluation.md#8-reproduction-and-verification): dataset/corpus and linked artifact hashes, model identity, all four recomputed summaries, exact Markdown reproduction, pending semantic scores, recommendation and tuning/evaluation overlap all matched. Re-executed the documented block and checked local document links.
+  - `env -u TEST_DATABASE_URL LLM_PROVIDER=mock RAG_ENABLED=false .venv/bin/python -m pytest -v tests/test_evaluation_dataset.py tests/test_evaluation_metrics.py tests/test_retrieval_comparison.py tests/test_answer_comparison.py tests/test_citation_evaluation.py tests/test_configuration_sweep.py` — 131 passed.
+  - `env -u TEST_DATABASE_URL LLM_PROVIDER=mock RAG_ENABLED=false .venv/bin/python -m pytest -v` — 206 passed, 1 skipped (opt-in database test `test_save_document`, database intentionally unset).
+- Local integration / hosted checks: prior Phase 5 measured experiments are linked in the report. No new integration or hosted checks; frontend build/lint not required for documentation-only changes.
+- LLM/embedding/database calls during Step 5.7: zero. No new dependencies or production settings changes.
+- Trade-offs and limitations: same four-document corpus and 15 questions used for tuning/evaluation, no held-out set, small generation subset, one invalid no-RAG response and pending semantic claim/correctness/abstention review. Local latency is exploratory, and hosted provider model identities and threshold behavior require separate evidence. ADR adoption and deployment are separate decisions.
+- Concepts added: artifact lineage and integrity verification, reproducible metric recomputation, consolidated experimental evidence, proposed architecture decision and acceptance criteria, production-compatible versus exploratory settings.
+- Next step: 6.1 — decision request schemas.
 
 ## Step log format (add one entry per implementation)
 - Phase/step:

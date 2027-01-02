@@ -65,7 +65,7 @@ Goal: evidence-informed recommendations using a persistent knowledge base.
 | 4.9.3 | Render + Neon configuration, Gemini embedding budget, re-embed controlled corpus with Gemini; cloud uploads disabled. |
 Exit: local ingestion, retrieval and cited recommendations operate end-to-end; cloud demo can retrieve from separately seeded corpus. Verify live deployment separately. Current code has no cross-encoder reranker or query rewriting.
 
-## Phase 5 — RAG evaluation and experimentation (next)
+## Phase 5 — RAG evaluation and experimentation (complete)
 Goal: measure retrieval and generation separately, determine which choices actually improve the system, and prepare reproducible evidence for interview/portfolio use. Use an independent module under backend/evaluation unless existing code has established another appropriate location. Do not change runtime contracts or add frameworks simply to evaluate.
 
 ### 5.1 — Evaluation dataset and framework
@@ -114,6 +114,8 @@ Goal: measure retrieval and generation separately, determine which choices actua
 - Document why the selected retrieval strategy and settings were chosen. Record qualitative and quantitative uncertainty and distinguish experimental from production results. If no approach improves, say so.
 - Add ADR for retrieval strategy/config if justified. Keep regression tests and instructions; update progress/concepts.
 - Acceptance: evidence-backed retrieval decision and a repeatable evaluation command, no invented results. Only separately authorized changes affect hosted deployment.
+
+Phase 5 exit has been recorded in the [consolidated evaluation report](rag-evaluation.md) and [proposed retrieval ADR](adr/002-retrieval-strategy.md). Semantic human review and independent evaluation remain pending.
 
 ## Phase 6 — Decision intelligence and explainable ADRs
 Goal: make architecture recommendations explicit, testable decisions; use LLM for extraction/explanation, not unvalidated arithmetic.

@@ -2,6 +2,8 @@
 
 Phase 5.1 provides a manually labelled dataset for offline evaluation. It is independent of the recommendation application and uses the existing Pydantic dependency.
 
+Phase 5 is complete through Step 5.7. See the [consolidated evaluation report](../../docs/rag-evaluation.md) for measurements, reproduction and verification instructions, and the [proposed retrieval strategy ADR](../../docs/adr/002-retrieval-strategy.md) for the recommended production-compatible and experimental settings. Semantic human review remains pending.
+
 ## Corpus
 
 The `corpus` manifest in [dataset.json](dataset.json) lists exactly four files, relative to the repository's `docs/` directory.
