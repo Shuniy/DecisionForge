@@ -101,6 +101,25 @@ Backend timeouts and one bounded retry on transient generation unavailability; n
 - The cloud seed script indexes the small architecture-guidelines document only. Harborline sample files exist in docs/samples; they are not proven indexed locally or in Neon.
 - Hosted settings, live credentials, provider quotas, external database contents and successful actual deployment cannot be inferred from source inspection.
 
+## Internal decision workflow (Phases 6.1–6.3)
+
+```mermaid
+flowchart TD
+    IN["Current user requirements"] --> EX["DecisionExtractionService"]
+    EX --> RAG["Optional existing RAGService"]
+    EX --> LLM["LLMProvider / bounded execution"]
+    RAG --> CTX["Request-scoped evidence"]
+    CTX --> EX
+    LLM --> VAL["Intermediate schema + source/literal validation"]
+    CTX --> VAL
+    VAL -->|Material inputs missing| Q["Partial extraction + clarification questions"]
+    VAL -->|Complete| DR["DecisionRequest"]
+    DR --> SCORE["Deterministic score_decision()"]
+    SCORE --> OUT["Ranks, contributions, exclusions and provenance"]
+```
+
+The internal service lives in `app/decision/extraction.py`. Its intermediate schema in `app/decision/extraction_schemas.py` permits incomplete inputs and distinguishes current user quotations, retrieved quotations and model suggestions. Numeric inputs are copied from quoted literals. Source IDs resolve through the existing RAG context, and the validated complete input passes through the standalone request schema and scoring module. An injected generation limiter and existing execution wrapper govern provider calls. The workflow is callable from Python with mocked dependencies, independently of the existing HTTP recommendation flow. Live extraction behavior remains unverified.
+
 ## Planned target architecture (do not implement ahead of roadmap)
 
 ```mermaid
