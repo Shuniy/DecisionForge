@@ -3,8 +3,8 @@
 ## Current checkpoint
 
 - Baseline inspected: main, `74a7fd296017fee0ddb8f99e2ef90cc0db593714` (Add Harborline API and architecture specifications).
-- **Latest completed step: 5.1 — evaluation dataset and framework.** Verified with offline backend tests.
-- Next planned step: 5.2 — retrieval evaluation metrics.
+- **Latest completed step: 5.2 — retrieval evaluation metrics.** Verified with offline backend tests.
+- Next planned step: 5.3 — semantic vs keyword vs hybrid retrieval comparison.
 - The initial baseline documentation was prepared without tests, migrations, inference, seeding or deployment. Subsequent verification is recorded in the step log below.
 
 Status meanings: **Implemented** = relevant code present in the inspected tree or previously user-reported work; **Verified** = specified checks actually run at a recorded revision; **Pending** = planned/needs evidence; **Not started** = no implementation expected yet. A historical check does not certify the current branch.
@@ -18,7 +18,7 @@ Status meanings: **Implemented** = relevant code present in the inspected tree o
 | 2 LLM integration | 2.1–2.8 implemented | Ollama/Gemini adapters, prompts, JSON output, history, logs, retry, bearer access and usage limits present; SDK exception fix and version pin present. Earlier review reported 40 passing tests then 45 in a temporary corrected copy; those are historical, not current suite counts. |
 | 3 Model understanding | 3.1–3.6 implemented | Benchmark scripts/results, generated report and ADR committed. Earlier review regenerated report and recalculated metrics; quality assessment exploratory. Local default now qwen3.5:4b. |
 | 4 RAG | 4.1–4.9.3 source implemented | Ingestion, retrieval, citation handling, local document APIs/UI, migrations, Gemini embedding quota, cloud seeding and configuration present. User reported setting up Render/Neon. Live deployed citations/current DB contents/full integration suite not independently verified by this documentation task. |
-| 5 Evaluation | 5.1 implemented and verified | Four-file corpus manifest, 15 grounded cases, schema and loader. Retrieval and generation evaluation pending. |
+| 5 Evaluation | 5.1–5.2 implemented and verified | Four-file corpus, 15 cases, schema and loader, document-level metric helpers. Actual retrieval and generation evaluation pending. |
 | 6 Decision engine | Not started | Pending Phase 5. |
 | 7 Tool/agent orchestration | Not started | Pending Phase 6. |
 | 8 Multi-agent/MCP | Not started | Pending Phase 7. |
@@ -64,8 +64,8 @@ These paths are relative to docs/. All four are listed in the Phase 5.1 corpus m
 | Step | Deliverable | Status |
 |---|---|---|
 | 5.1 | Dataset schema, loader/tests, 15 grounded cases/corpus definition | Implemented and verified (offline) |
-| 5.2 | Retrieval metric helpers and tests | Pending — next |
-| 5.3 | Comparison runner and actual retrieval measurements | Pending |
+| 5.2 | Retrieval metric helpers and tests | Implemented and verified (offline) |
+| 5.3 | Comparison runner and actual retrieval measurements | Pending — next |
 | 5.4 | Answer correctness and faithfulness | Pending |
 | 5.5 | Citation accuracy, unsupported claims and abstention | Pending |
 | 5.6 | Configuration experiments and analysis | Pending |
@@ -76,7 +76,7 @@ These paths are relative to docs/. All four are listed in the Phase 5.1 corpus m
 - Improve process-local limits before multiple instances; asynchronous indexing, dedupe/idempotency, isolation and authorization are future work.
 - Evaluate exact retrieval, thresholds, chunking, history-aware retrieval, citation support and weak evidence; current behavior is a baseline.
 - Audit secret placeholders: example files must not contain real tokens. If a real token was committed, rotate it; do not copy actual secret values into documentation or reports.
-- The backend mock suite passed at Step 5.1. The opt-in database integration test and live deployment remain unverified.
+- The backend mock suite passed at Step 5.2. The opt-in database integration test and live deployment remain unverified.
 
 ## Step log
 
@@ -95,6 +95,24 @@ These paths are relative to docs/. All four are listed in the Phase 5.1 corpus m
 - Trade-offs: document-relative paths provide stable relevance labels across future chunking experiments. Deriving unique relevant sources from labelled passages avoids maintaining duplicate labels. Exact passage checks confirm provenance; manual review establishes semantic support, ambiguity and corpus-specific missing information. The small dataset is an exploratory baseline.
 - Concepts added: ground truth, corpus manifest, answerability, evidence labels, dataset validation and document-level identity.
 - Next step: 5.2 — implement retrieval metric helpers and tests.
+
+### Phase 5.2 — Retrieval evaluation metrics
+
+- Status: Implemented and verified offline on commit `6571c6d` plus Step 5.2 changes.
+- Added pure document-level Precision@K, Recall@K, per-case hit and reciprocal rank, Hit Rate@K and MRR@K helpers in `backend/evaluation/metrics.py`. Added `summarize_metrics` for supplied rankings using `EvaluationCase.relevant_sources`.
+- Document paths are deduplicated in first-occurrence order before applying K. Precision divides by K, recall by all distinct relevant documents. Hit rate and MRR average labelled cases, including zero scores for missed hits. Mean precision and recall use the same set of labelled cases.
+- Cases without relevance labels have undefined scores (`None`), are excluded from means and are listed by ID in the summary. If all cases lack labels, aggregate scores are `None`. K must be a positive integer.
+- Files added: `backend/evaluation/metrics.py`, `backend/tests/test_evaluation_metrics.py`.
+- Documentation updated: `backend/evaluation/README.md`, `docs/PROGRESS.md`, `docs/CONCEPTS.md`.
+- Tests (from `backend/`, using the existing virtual environment):
+  - `env -u TEST_DATABASE_URL LLM_PROVIDER=mock RAG_ENABLED=false .venv/bin/python -m pytest -v tests/test_evaluation_metrics.py` — 45 passed.
+  - `env -u TEST_DATABASE_URL LLM_PROVIDER=mock RAG_ENABLED=false .venv/bin/python -m pytest -v` — 151 passed, 1 skipped (opt-in `test_save_document`; test database intentionally unset).
+- Local integration / hosted checks: none. Frontend build/lint not required because no frontend code changed.
+- LLM, embedding and database calls: zero. No indexing, deployment or live retrieval.
+- Trade-offs: pure functions share document-ranking rules and can score any supplied ranking independently of its retrieval strategy. Fixed K penalizes short result lists consistently. Document-level scoring measures whether the right source was retrieved; it cannot establish that a specific passage was retrieved or cited correctly.
+- Concepts added: Precision@K, Recall@K, Hit Rate@K, reciprocal rank, MRR@K, macro averages, ordered deduplication, undefined metrics and document-level versus chunk-level relevance.
+- Limitations: verified with predetermined rankings, including dataset case labels. Retrieval quality and configuration comparisons remain pending.
+- Next step: 5.3 — prepare the isolated corpus and compare retrieval strategies.
 
 ## Step log format (add one entry per implementation)
 - Phase/step:
