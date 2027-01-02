@@ -3,8 +3,8 @@
 ## Current checkpoint
 
 - Baseline inspected: main, `74a7fd296017fee0ddb8f99e2ef90cc0db593714` (Add Harborline API and architecture specifications).
-- **Latest completed step: 5.5 — offline citation and claim evaluation.** Deterministic checks and mocked regressions verified on the saved six-case baseline. Human semantic review remains pending.
-- Next planned step: 5.6 — configuration experiments.
+- **Latest completed step: 5.6 — configuration experiments.** Offline tests and all 195 local retrieval comparisons verified. Human semantic review from the generation baseline remains pending.
+- Next planned step: 5.7 — evaluation report and ADR.
 - The initial baseline documentation was prepared without tests, migrations, inference, seeding or deployment. Subsequent verification is recorded in the step log below.
 
 Status meanings: **Implemented** = relevant code present in the inspected tree or previously user-reported work; **Verified** = specified checks actually run at a recorded revision; **Pending** = planned/needs evidence; **Not started** = no implementation expected yet. A historical check does not certify the current branch.
@@ -18,7 +18,7 @@ Status meanings: **Implemented** = relevant code present in the inspected tree o
 | 2 LLM integration | 2.1–2.8 implemented | Ollama/Gemini adapters, prompts, JSON output, history, logs, retry, bearer access and usage limits present; SDK exception fix and version pin present. Earlier review reported 40 passing tests then 45 in a temporary corrected copy; those are historical, not current suite counts. |
 | 3 Model understanding | 3.1–3.6 implemented | Benchmark scripts/results, generated report and ADR committed. Earlier review regenerated report and recalculated metrics; quality assessment exploratory. Local default now qwen3.5:4b. |
 | 4 RAG | 4.1–4.9.3 source implemented | Ingestion, retrieval, citation handling, local document APIs/UI, migrations, Gemini embedding quota, cloud seeding and configuration present. User reported setting up Render/Neon. Live deployed citations/current DB contents/full integration suite not independently verified by this documentation task. |
-| 5 Evaluation | 5.1–5.5 implemented | Measured retrieval and six matched generation cases, offline citation/coverage checks and mocked regressions. One invalid generated response retained; human semantic scores pending. |
+| 5 Evaluation | 5.1–5.6 implemented | Measured retrieval and six matched generation cases, citation checks and a 13-setting configuration sweep. One invalid generated response retained; human semantic scores pending. |
 | 6 Decision engine | Not started | Pending Phase 5. |
 | 7 Tool/agent orchestration | Not started | Pending Phase 6. |
 | 8 Multi-agent/MCP | Not started | Pending Phase 7. |
@@ -68,15 +68,15 @@ These paths are relative to docs/. All four are listed in the Phase 5.1 corpus m
 | 5.3 | Comparison runner and actual retrieval measurements | Implemented and verified (offline tests + local retrieval run) |
 | 5.4 | Answer correctness and faithfulness | Implemented; offline tests passed and six-case local baseline recorded; human review pending |
 | 5.5 | Citation accuracy, unsupported claims and abstention | Implemented and verified offline; semantic review pending |
-| 5.6 | Configuration experiments and analysis | Pending — next |
-| 5.7 | Reproducible report and ADR | Pending |
+| 5.6 | Configuration experiments and analysis | Implemented and verified (offline tests + local retrieval sweep) |
+| 5.7 | Reproducible report and ADR | Pending — next |
 
 ## Open limitations / technical debt (do not fix ahead of requested phase)
 - Verify live Render and Neon (only authorized smoke tests, not load tests); verify external quotas independently.
 - Improve process-local limits before multiple instances; asynchronous indexing, dedupe/idempotency, isolation and authorization are future work.
 - Evaluate exact retrieval, thresholds, chunking, history-aware retrieval, citation support and weak evidence; current behavior is a baseline.
 - Audit secret placeholders: example files must not contain real tokens. If a real token was committed, rotate it; do not copy actual secret values into documentation or reports.
-- The backend mock suite passed at Step 5.5. The local generation experiment recorded one invalid response and semantic review remains pending. The opt-in database integration test and live deployment remain unverified.
+- The backend mock suite passed at Step 5.6, and all local configuration comparisons completed. The earlier generation experiment recorded one invalid response and semantic review remains pending. The opt-in database integration test and live deployment remain unverified.
 
 ## Step log
 
@@ -175,6 +175,27 @@ These paths are relative to docs/. All four are listed in the Phase 5.1 corpus m
 - Trade-offs and limitations: The evaluator uses labelled-document and exact-passage coverage as deterministic proxies, preserving the distinction from claim-level support and citation coverage. An empty citation list may be appropriate when no factual claim requires support. Sentence-sized review units require manual decomposition and grading. The mocked injection regression verifies the prompt trust boundary and request-scoped ID checks, not real model resistance. No new generation or hosted verification, and no application behavior changes. Frontend build/lint not required.
 - Concepts added: citation identity vs semantic support, distinct document precision/coverage, exact reference-passage containment, structured vs prose citation references, corpus-relative unanswerability, claim citation coverage and unsupported-claim review, lexical cues vs abstention adequacy, document prompt-injection regression boundaries.
 - Next step: 5.6 — configuration experiments.
+
+### Phase 5.6 — Configuration experiments
+
+- Status: Implemented and verified on commit `fcb266a` plus Step 5.6 changes. All 13 settings completed all 15 questions (195 matched comparisons) in the isolated local database with Ollama embeddings and no retrieval errors.
+- Baseline: current local `RAG_RETRIEVAL_STRATEGY=hybrid` and `RAG_MIN_SIMILARITY=0.45` settings, fixed 800-character chunks with overlap 100, top-K 3, candidate K 10. Checked only the relevant local configuration fields. The production source defaults and deployment configuration remain unchanged.
+- Added one-parameter comparisons for fixed chunk sizes 400/1200, overlaps 0/200, paragraph strategy against the fixed zero-overlap control, top-K 2/5, candidate K 3/5, thresholds 0.35/0.60, and the semantic strategy control. Document metrics remain at K=3 for fair comparison; context measures selected excerpt characters with the existing 800-character excerpt cap.
+- Reused the verified Step 5.3 baseline schema read-only. Created five isolated schemas for distinct changed chunk configurations using existing ingestion, chunking, embedding, migrations and persistence functions. All retrieval-only variants reused the baseline schema. Each of the 15 queries was embedded once and reused across settings. Retrieval ran in rotating configuration order per question.
+- Files added: `backend/evaluation/configuration.py`, `backend/evaluation/sweep_configuration.py`, `backend/tests/test_configuration_sweep.py`, `backend/evaluation/results/configuration-comparison.json`, `backend/evaluation/results/configuration-comparison.md`.
+- Documentation updated: `backend/evaluation/README.md`, `docs/PROGRESS.md`, `docs/CONCEPTS.md`.
+- Tests (from `backend/`, existing virtual environment):
+  - `env -u TEST_DATABASE_URL LLM_PROVIDER=mock RAG_ENABLED=false .venv/bin/python -m pytest -v tests/test_configuration_sweep.py` — 16 passed.
+  - `env -u TEST_DATABASE_URL LLM_PROVIDER=mock RAG_ENABLED=false .venv/bin/python -m pytest -v` — 206 passed, 1 skipped (opt-in `test_save_document`; test database intentionally unset).
+- Real local sweep (from `backend/`): `.venv/bin/python -m evaluation.sweep_configuration` — exit 0; JSON and Markdown reports generated. Six total corpus schemas (one reused, five new). 20 document embedding batches and 15 query embedding attempts with no failures; LLM generation and Gemini calls: zero. Source/model/dataset hashes and schema IDs recorded in JSON.
+- Measured baseline: precision@3 0.417, recall@3 1.000, MRR@3 0.917, exact reference-passage coverage 14/17, median retrieval 22.31 ms, mean context 1,773.3 characters; zero empty-evidence cases, evidence supplied on all three unanswerable questions.
+- Top-K 5 retained precision/recall/MRR and improved exact passage coverage to 16/17, recovering reference passages for eval-04 and eval-12. Mean context increased to 1,970.9 characters; median retrieval 22.78 ms. Recommended for further offline evaluation using the measured quality/context rule; it exceeds the current application's three-chunk/citation cap.
+- Within the current application contract, the tested semantic 800/100, top-K 3, threshold 0.45 configuration matched baseline document metrics, passage coverage, mean context and empty-evidence counts, with median retrieval 11.66 ms. Candidate K 3 and 5 matched baseline quality and context but showed no median latency improvement in this tiny corpus.
+- Additional trade-offs: 400-character chunks reduced mean context to 921.6 but recall fell to 0.875 and exact passage coverage to 10/17. 1200-character chunks reached MRR 1.000 with exact coverage 13/17 after clipping. Paragraph chunks reduced context versus fixed zero overlap but recall fell to 0.917. Threshold 0.35 increased context to 2,199.9 characters with unchanged coverage; 0.60 reduced context to 607.5 and unanswerable evidence from 3 to 1 while labelled recall fell to 0.625, with five total empty-evidence cases (three labelled). No threshold calibration claim.
+- Reports: [configuration comparison](../backend/evaluation/results/configuration-comparison.md), [raw JSON](../backend/evaluation/results/configuration-comparison.json). Verified hashes/model identity and 195 recorded comparisons, 35 embedding call counts, aggregate recomputation and report regeneration from saved measurements without further provider calls.
+- Limitations: all 15 questions are shared between tuning and evaluation, zero held-out cases. Four-document corpus, one sequential timing run, uncontrolled database caches. Context size is a character proxy, not measured generation tokens. Empty evidence measures retrieval behavior; semantic abstention and correctness remain unreviewed. No new long-context/no-RAG generation; prior Step 5.4 comparison remains available. No hosted checks or production default changes.
+- Concepts added: one-factor-at-a-time sweep, controlled paragraph comparison, re-indexing by chunk configuration, shared query vectors, fixed document metric cutoff vs evidence budget, excerpt truncation, exact reference coverage, empty-evidence/recall trade-offs, context proxy, overlap between tuning and evaluation and exploratory configuration selection.
+- Next step: 5.7 — reproducible evaluation report and ADR.
 
 ## Step log format (add one entry per implementation)
 - Phase/step:

@@ -158,6 +158,31 @@ The ambiguous eval-10 response contained S3 and S2 references in prose but retur
 
 Mocked regressions exercise fabricated IDs, missing/empty citation lists, off-label and insufficient evidence, ambiguous inputs and document-instruction injection. The injection test checks that retrieved instructions stay in the evidence payload, that the existing system instruction treats them as untrusted, and that the backend rejects an unknown ID from the controlled model output. Real model resistance and the semantic success of abstention are unverified.
 
+## Retrieval configuration experiments
+
+Phase 5.6 runs a one-parameter-at-a-time sweep on the same four corpus files and 15 questions. The baseline matches the current local configuration, hybrid retrieval with fixed 800-character chunks, 100-character overlap, top-K 3, candidate K 10 and threshold 0.45. The application source still defaults to semantic retrieval unless the environment selects hybrid.
+
+With the isolated evaluation database and Ollama embedding model running, use the verified Phase 5.3 snapshot from `backend/`:
+
+```sh
+.venv/bin/python -m evaluation.sweep_configuration
+```
+
+Use `--corpus-report` to select a compatible saved baseline snapshot and `--output` to retain reports from another run. The runner verifies and opens the baseline snapshot read-only, then uses the existing ingestion, configurable chunking, embedding and repository functions to index each distinct changed chunk configuration into a new evaluation schema. Retrieval-only changes reuse the corresponding schema. Each question is embedded once and the resulting vector is reused across all configurations. Search order rotates by question to reduce fixed ordering effects.
+
+The 13 configurations include the baseline, chunk sizes 400 and 1200, overlaps 0 and 200, paragraph chunks (compared with the fixed zero-overlap control), top-K 2 and 5, candidate K 3 and 5, thresholds 0.35 and 0.60, and the semantic retrieval control. Metrics use document K=3 throughout, independently of the selected evidence chunk cap. Context size sums selected excerpt characters after the existing 800-character cap; the report also retains raw chunk size, empty-evidence frequency and exact reference-passage coverage. Top-K 5 is an offline retrieval experiment because the current application supports up to three evidence chunks and citation IDs.
+
+### Recorded configuration results
+
+The [configuration report](results/configuration-comparison.md) and [raw records](results/configuration-comparison.json) contain all 195 matched comparisons (13 settings × 15 questions), with no retrieval failures. One baseline schema was reused and five new isolated schemas were indexed, using 20 document embedding batches and 15 query embedding calls.
+
+- Top-K 5 preserved baseline document recall and MRR and increased complete reference-passage coverage from 14/17 to 16/17, with mean context increasing from 1,773.3 to 1,970.9 characters. It recovered missing reference passages in eval-04 and eval-12, while eval-09 remained incomplete. This is the proposed setting for further offline evaluation.
+- Within the current application budgets, semantic retrieval at threshold 0.45 and the unchanged 800/100 chunk configuration preserved all measured baseline quality and context metrics, with median retrieval latency of 11.66 ms versus 22.31 ms for hybrid.
+- The 0.60 threshold reduced mean context to 607.5 characters and left two unanswerable cases without evidence, but recall fell to 0.625 and three labelled cases also lost all evidence. The 0.35 threshold increased mean context to 2,199.9 characters without adding reference coverage.
+- Candidate K 3 and 5 matched the baseline quality and context on this small corpus. The 400-character chunks reduced context but lost recall and reference coverage; 1200-character chunks increased MRR but lost reference coverage after the 800-character excerpt cap.
+
+The same 15 questions are used for tuning and evaluation. There is no held-out set, and the measurements are exploratory. Empty evidence on an unanswerable question is a retrieval signal, not a measured abstention outcome. No generation was performed in this experiment. The Phase 5.4 report contains the separate with/without-RAG generation baseline.
+
 ## Validate locally
 
 From `backend/`, with the existing Python environment active:
@@ -169,6 +194,7 @@ LLM_PROVIDER=mock RAG_ENABLED=false python -m pytest -v tests/test_evaluation_me
 LLM_PROVIDER=mock RAG_ENABLED=false python -m pytest -v tests/test_retrieval_comparison.py
 LLM_PROVIDER=mock RAG_ENABLED=false python -m pytest -v tests/test_answer_comparison.py
 LLM_PROVIDER=mock RAG_ENABLED=false python -m pytest -v tests/test_citation_evaluation.py
+LLM_PROVIDER=mock RAG_ENABLED=false python -m pytest -v tests/test_configuration_sweep.py
 ```
 
 The dataset contains no model-generated labels. Automated validation and comparison tests use local files, predetermined rankings and mocked model/database dependencies. The local comparison commands are opt-in experiments.
