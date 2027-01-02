@@ -1,0 +1,21 @@
+name: decisionforge-evaluation
+
+services:
+  db:
+    image: pgvector/pgvector:1.0.0-pg17
+    environment:
+      POSTGRES_USER: decisionforge_evaluation
+      POSTGRES_PASSWORD: ${EVALUATION_POSTGRES_PASSWORD:?Set EVALUATION_POSTGRES_PASSWORD}
+      POSTGRES_DB: decisionforge_evaluation
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - evaluation_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U decisionforge_evaluation -d decisionforge_evaluation"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  evaluation_data:

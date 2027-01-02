@@ -3,8 +3,8 @@
 ## Current checkpoint
 
 - Baseline inspected: main, `74a7fd296017fee0ddb8f99e2ef90cc0db593714` (Add Harborline API and architecture specifications).
-- **Latest completed step: 5.2 — retrieval evaluation metrics.** Verified with offline backend tests.
-- Next planned step: 5.3 — semantic vs keyword vs hybrid retrieval comparison.
+- **Latest completed step: 5.3 — semantic vs keyword vs hybrid retrieval comparison.** Verified with offline backend tests and a real isolated local retrieval run.
+- Next planned step: 5.4 — answer correctness and faithfulness.
 - The initial baseline documentation was prepared without tests, migrations, inference, seeding or deployment. Subsequent verification is recorded in the step log below.
 
 Status meanings: **Implemented** = relevant code present in the inspected tree or previously user-reported work; **Verified** = specified checks actually run at a recorded revision; **Pending** = planned/needs evidence; **Not started** = no implementation expected yet. A historical check does not certify the current branch.
@@ -18,7 +18,7 @@ Status meanings: **Implemented** = relevant code present in the inspected tree o
 | 2 LLM integration | 2.1–2.8 implemented | Ollama/Gemini adapters, prompts, JSON output, history, logs, retry, bearer access and usage limits present; SDK exception fix and version pin present. Earlier review reported 40 passing tests then 45 in a temporary corrected copy; those are historical, not current suite counts. |
 | 3 Model understanding | 3.1–3.6 implemented | Benchmark scripts/results, generated report and ADR committed. Earlier review regenerated report and recalculated metrics; quality assessment exploratory. Local default now qwen3.5:4b. |
 | 4 RAG | 4.1–4.9.3 source implemented | Ingestion, retrieval, citation handling, local document APIs/UI, migrations, Gemini embedding quota, cloud seeding and configuration present. User reported setting up Render/Neon. Live deployed citations/current DB contents/full integration suite not independently verified by this documentation task. |
-| 5 Evaluation | 5.1–5.2 implemented and verified | Four-file corpus, 15 cases, schema and loader, document-level metric helpers. Actual retrieval and generation evaluation pending. |
+| 5 Evaluation | 5.1–5.3 implemented and verified | Four-file corpus, 15 cases, document-level metric helpers and measured local retrieval comparison. Generation evaluation pending. |
 | 6 Decision engine | Not started | Pending Phase 5. |
 | 7 Tool/agent orchestration | Not started | Pending Phase 6. |
 | 8 Multi-agent/MCP | Not started | Pending Phase 7. |
@@ -57,7 +57,7 @@ Committed [model report](model-selection.md) and [ADR-001](adr/001-model-selecti
 - samples/harborline-api-spec.md: interface behavior, idempotency and errors.
 - samples/harborline-architecture-spec.md: architecture, outbox and operational targets.
 
-These paths are relative to docs/. All four are listed in the Phase 5.1 corpus manifest. Samples are repository files, not verified indexed records. Later experiments must prepare an isolated local corpus.
+These paths are relative to docs/. All four are listed in the Phase 5.1 corpus manifest and verified indexed in the isolated Phase 5.3 evaluation database. Hosted index contents remain unverified.
 
 ## Phase 5 tracker
 
@@ -65,8 +65,8 @@ These paths are relative to docs/. All four are listed in the Phase 5.1 corpus m
 |---|---|---|
 | 5.1 | Dataset schema, loader/tests, 15 grounded cases/corpus definition | Implemented and verified (offline) |
 | 5.2 | Retrieval metric helpers and tests | Implemented and verified (offline) |
-| 5.3 | Comparison runner and actual retrieval measurements | Pending — next |
-| 5.4 | Answer correctness and faithfulness | Pending |
+| 5.3 | Comparison runner and actual retrieval measurements | Implemented and verified (offline tests + local retrieval run) |
+| 5.4 | Answer correctness and faithfulness | Pending — next |
 | 5.5 | Citation accuracy, unsupported claims and abstention | Pending |
 | 5.6 | Configuration experiments and analysis | Pending |
 | 5.7 | Reproducible report and ADR | Pending |
@@ -76,7 +76,7 @@ These paths are relative to docs/. All four are listed in the Phase 5.1 corpus m
 - Improve process-local limits before multiple instances; asynchronous indexing, dedupe/idempotency, isolation and authorization are future work.
 - Evaluate exact retrieval, thresholds, chunking, history-aware retrieval, citation support and weak evidence; current behavior is a baseline.
 - Audit secret placeholders: example files must not contain real tokens. If a real token was committed, rotate it; do not copy actual secret values into documentation or reports.
-- The backend mock suite passed at Step 5.2. The opt-in database integration test and live deployment remain unverified.
+- The backend mock suite passed at Step 5.3, and the evaluation-only local PostgreSQL and Ollama experiment succeeded. The opt-in database integration test and live deployment remain unverified.
 
 ## Step log
 
@@ -113,6 +113,29 @@ These paths are relative to docs/. All four are listed in the Phase 5.1 corpus m
 - Concepts added: Precision@K, Recall@K, Hit Rate@K, reciprocal rank, MRR@K, macro averages, ordered deduplication, undefined metrics and document-level versus chunk-level relevance.
 - Limitations: verified with predetermined rankings, including dataset case labels. Retrieval quality and configuration comparisons remain pending.
 - Next step: 5.3 — prepare the isolated corpus and compare retrieval strategies.
+
+### Phase 5.3 — Semantic vs keyword vs hybrid retrieval comparison
+
+- Status: Implemented and verified on commit `ca3b398` plus Step 5.3 changes, with mocked backend tests and real local retrieval.
+- Added a dedicated evaluation Docker Compose project on `127.0.0.1:5434` with a separate volume and a fresh database schema per run. Applied existing migrations and reused `DocumentIndexingService` to index the four manifest files. Record SHA-256 hashes, document UUIDs, corpus-relative paths, chunk counts and model identity per run.
+- The comparison uses one Ollama query vector for each question, two existing repository searches at candidate K=10 and existing RRF. Unfiltered rankings are compared at document K=3 separately from production-default eligibility (three chunks, threshold 0.45; analogous keyword eligibility for comparison). The report includes per-case metrics, raw chunk rankings and cosine scores, matched-case aggregates, timing and failures.
+- Files added: `backend/evaluation/compose.yaml`, `backend/evaluation/corpus.py`, `backend/evaluation/comparison.py`, `backend/evaluation/compare_retrieval.py`, `backend/tests/test_retrieval_comparison.py`, `backend/evaluation/results/retrieval-comparison.json`, `backend/evaluation/results/retrieval-comparison.md`.
+- Documentation updated: `backend/evaluation/README.md`, `docs/PROGRESS.md`, `docs/CONCEPTS.md`.
+- Tests (from `backend/`, using the existing virtual environment):
+  - `env -u TEST_DATABASE_URL LLM_PROVIDER=mock RAG_ENABLED=false .venv/bin/python -m pytest -v tests/test_retrieval_comparison.py` — 8 passed.
+  - `env -u TEST_DATABASE_URL LLM_PROVIDER=mock RAG_ENABLED=false .venv/bin/python -m pytest -v` — 159 passed, 1 skipped (opt-in `test_save_document`; test database intentionally unset).
+- Real local commands/results:
+  - From `backend/evaluation/`: `docker compose --env-file .env -f compose.yaml up -d --wait` — dedicated evaluation container healthy.
+  - From `backend/`: `.venv/bin/python -m evaluation.compare_retrieval` — exit 0, both reports generated, 15/15 matched cases and zero retrieval errors.
+  - Read-only SQL verification in `decisionforge_evaluation`, schema `evaluation_631da5e1473e4192a98d78f18c3aab6f`: 4 distinct documents, 7 chunks, 1 embedding model, PostgreSQL 17.12 and pgvector 1.0.0. An eval-01 `websearch_to_tsquery('english', ...)` check confirmed conjunctions between query terms.
+  - Model `ollama:embeddinggemma:300m:768:retrieval-v1` (digest recorded in report). Model initially unloaded, loaded before query loop. Median query embedding time 19.198 ms. Four document embedding batches and 15 query embedding calls completed, zero embedding failures. LLM generation and Gemini calls: zero.
+- Measured document-level macro scores (12 labelled cases, three no-relevance cases separately): semantic and hybrid precision@3 0.417, recall@3 1.000, hit rate@3 1.000, MRR@3 0.917 in both views. Keyword precision@3 0.056, recall@3 0.167, hit rate@3 0.167, MRR@3 0.167 in both views. Unfiltered median retrieval time: semantic 16.562 ms, keyword 15.707 ms, hybrid 32.335 ms (sum of two measured searches and fusion).
+- Reports: [readable comparison](../backend/evaluation/results/retrieval-comparison.md) and [raw JSON](../backend/evaluation/results/retrieval-comparison.json). Keyword returned no chunks for 13 of 15 queries. Hybrid matched semantic top-document order in both views for all cases. Semantic and hybrid retained eligible evidence for all three unanswerable cases. No runtime configuration decision is made from this small experiment.
+- Verified recorded corpus/dataset hashes and embedding identity, 15 matched case records, 19 embedding call counts, aggregate recomputation from raw records, and exact Markdown regeneration from the saved JSON without further provider calls.
+- Trade-offs: separate schemas allow repeated experiments without overwriting previously indexed evaluation data. Reusing vectors and search lists controls input variation. The production three-chunk cap is distinct from document-level metric K. Keyword ranks use the existing full-text SQL and cosine-distance tie-breaking. Hybrid cost is derived from shared sequential measurements.
+- Limitations: four documents/seven chunks and one run, uncontrolled database caches, fixed sequential order, document labels only. The latency figures are local exploratory observations. No hosted checks, generation evaluation or configuration sweep. Frontend build/lint not required.
+- Concepts added: isolated fixture database/schema, controlled matched comparisons, shared query embeddings, candidate retrieval vs evidence eligibility, lexical matching behavior, rank fusion, failure-aware aggregation, corpus hashes and component latency.
+- Next step: 5.4 — answer correctness and faithfulness.
 
 ## Step log format (add one entry per implementation)
 - Phase/step:

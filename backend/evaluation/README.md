@@ -11,7 +11,7 @@ The `corpus` manifest in [dataset.json](dataset.json) lists exactly four files, 
 - `samples/harborline-api-spec.md`
 - `samples/harborline-architecture-spec.md`
 
-Use the files from the same repository revision as the dataset. These specifications describe a sample application. Their presence in the repository does not establish that they are indexed in any database. Later experiments will need to prepare an isolated local corpus from this manifest.
+Use the files from the same repository revision as the dataset. These specifications describe a sample application. Phase 5.3 indexes them in a dedicated local evaluation database from this manifest.
 
 ## Labels
 
@@ -50,6 +50,40 @@ A labelled case with no retrieved documents scores zero. A case with no relevanc
 
 These are document-level metrics. Multiple retrieved chunks of one document contribute a single ranked document. Chunk-level retrieval and citation support require their own labels and evaluation.
 
+## Local retrieval comparison
+
+Phase 5.3 uses a separate Docker Compose project, `decisionforge-evaluation`. Its PostgreSQL/pgvector database listens on localhost port 5434 and uses its own named volume. The comparison opens a new schema on every run, applies the existing migrations there and uses `DocumentIndexingService` to index exactly the manifest files. Existing evaluation schemas are retained for inspection. The runner connects to the fixed local evaluation database and the local Ollama embedding service.
+
+From `backend/evaluation/`, create the ignored evaluation password file once, then start the database.
+
+```sh
+test -e .env || (umask 077; ../.venv/bin/python -c 'import secrets; print("EVALUATION_POSTGRES_PASSWORD=" + secrets.token_urlsafe(24))' > .env)
+docker compose --env-file .env -f compose.yaml up -d --wait
+```
+
+With Ollama running locally and `embeddinggemma:300m` installed, run from `backend/`:
+
+```sh
+.venv/bin/python -m evaluation.compare_retrieval --output evaluation/results/retrieval-comparison.json
+```
+
+Choose a different output JSON path to retain a separate report from a repeat run. The command creates a matching Markdown report. The JSON records model identity and digest, corpus and dataset hashes, the new schema, per-case rankings with chunk positions and cosine scores, document metrics, timings, errors and aggregate results.
+
+### Matched comparison
+
+- Fixed 800-character chunks with 100-character overlap and embedding batches of 16 (the existing indexer).
+- One Ollama query embedding per case. Each semantic and keyword search returns up to 10 chunks; hybrid uses the same two candidate lists for RRF.
+- Unfiltered view: each strategy supplies up to 10 ranked chunks, deduplicated by corpus-relative document path before computing metrics at document K=3.
+- Eligible view: semantic takes three chunks and keeps those with cosine similarity ≥ 0.45. Hybrid applies the same threshold during RRF before selecting three chunks, matching the production default policy. The keyword eligible view uses the analogous top-three threshold as an evaluation comparison.
+- Keyword ranking uses the existing PostgreSQL full-text query with cosine-distance tie-breaking. Its unfiltered version retains keyword matches regardless of cosine similarity.
+- Query embedding time is recorded separately. Hybrid retrieval time is the sum of the two measured searches and the measured fusion step. Queries run in dataset order after indexing, without cache flushing. Failed cases have an error and undefined scores; comparisons average the matched successful cases across strategies.
+
+### Recorded results
+
+The [comparison report](results/retrieval-comparison.md) and [raw JSON](results/retrieval-comparison.json) are the measured local run of all 15 cases. The isolated corpus contains 4 documents and 7 chunks embedded with Ollama. The 12 labelled cases contribute to the metrics. The 3 unanswerable cases have separate retrieval-presence analysis.
+
+Semantic and hybrid achieved recall@3 of 1.0 in both views. Keyword search reached recall@3 of 0.167 and returned no chunks for 13 questions. The existing full-text query uses the full question; a read-only SQL check of eval-01 showed its many search terms combined with conjunctions, which helps explain the limited coverage. On this small corpus, the hybrid top-document lists matched semantic on all 15 cases in both views. The threshold preserved labelled recall but left eligible results for all 3 unanswerable questions in both semantic and hybrid retrieval. These are retrieval measurements on the fixed dataset.
+
 ## Validate locally
 
 From `backend/`, with the existing Python environment active:
@@ -58,6 +92,7 @@ From `backend/`, with the existing Python environment active:
 python -c "from evaluation.dataset import load_dataset; print(len(load_dataset().cases))"
 LLM_PROVIDER=mock RAG_ENABLED=false python -m pytest -v tests/test_evaluation_dataset.py
 LLM_PROVIDER=mock RAG_ENABLED=false python -m pytest -v tests/test_evaluation_metrics.py
+LLM_PROVIDER=mock RAG_ENABLED=false python -m pytest -v tests/test_retrieval_comparison.py
 ```
 
-The dataset contains no model-generated labels. Validation reads local JSON and Markdown files only. Metric tests use predetermined rankings. Actual retrieval, generation and grading results have yet to be measured.
+The dataset contains no model-generated labels. Validation reads local JSON and Markdown files only. Automated metric and comparison tests use predetermined rankings and mocked dependencies. Actual local retrieval results are recorded above. Generation and grading are later steps.

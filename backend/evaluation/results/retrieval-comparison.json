@@ -1,0 +1,4200 @@
+{
+  "run_at_utc": "2027-01-02T06:44:13.015061+00:00",
+  "configuration": {
+    "embedding_model_id": "ollama:embeddinggemma:300m:768:retrieval-v1",
+    "embedding_model_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+    "embedding_dimensions": 768,
+    "postgres_version": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "schema": "evaluation_631da5e1473e4192a98d78f18c3aab6f",
+    "chunk_strategy": "fixed",
+    "chunk_size": 800,
+    "chunk_overlap": 100,
+    "embedding_batch_size": 16,
+    "candidate_k": 10,
+    "document_k": 3,
+    "evidence_chunk_k": 3,
+    "min_similarity": 0.45,
+    "model_loaded_before_indexing": false,
+    "model_loaded_before_queries": true,
+    "timing_order": "dataset order; one embedding, semantic search, keyword search, fusion"
+  },
+  "dataset_sha256": "7678b27048face22210df2af981db63d0fbec2b4a5adb8ffd871058e5aeb9ff8",
+  "corpus": [
+    {
+      "source": "knowledge/architecture-guidelines.md",
+      "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+      "sha256": "09f304b51faff52b59ffc1407bae0fb0130d676c50798f7aa21c0074509b639b",
+      "chunk_count": 1,
+      "embedding_model": "ollama:embeddinggemma:300m:768:retrieval-v1"
+    },
+    {
+      "source": "samples/harborline-product-spec.md",
+      "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+      "sha256": "d4c359a35b0c7d9a709c692d8ca573d3f0b376af405637ad0ba351d487fb2e2c",
+      "chunk_count": 2,
+      "embedding_model": "ollama:embeddinggemma:300m:768:retrieval-v1"
+    },
+    {
+      "source": "samples/harborline-api-spec.md",
+      "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+      "sha256": "18788ec8f417756b054f32a171d994c36f9fead60f2a6c7cae168da02f218c02",
+      "chunk_count": 2,
+      "embedding_model": "ollama:embeddinggemma:300m:768:retrieval-v1"
+    },
+    {
+      "source": "samples/harborline-architecture-spec.md",
+      "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+      "sha256": "a1019645c432084adb61a5db92e488628f822484e92cab8510438351bd992107",
+      "chunk_count": 2,
+      "embedding_model": "ollama:embeddinggemma:300m:768:retrieval-v1"
+    }
+  ],
+  "indexing_ms": 1425.9061250013474,
+  "embedding_calls": {
+    "document_batches": 4,
+    "query_attempts": 15,
+    "query_failures": 0
+  },
+  "median_query_embedding_ms": 19.19770799941034,
+  "cases": [
+    {
+      "id": "eval-01",
+      "question": "Which database does guideline DF-DB-01 recommend for applications requiring transactions and relational data?",
+      "category": "answerable",
+      "relevant_sources": [
+        "knowledge/architecture-guidelines.md"
+      ],
+      "query_embedding": {
+        "elapsed_ms": 22.211875002540182,
+        "error": null
+      },
+      "strategies": {
+        "semantic": {
+          "unfiltered": {
+            "elapsed_ms": 26.32008300133748,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6166291604417073
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.28367085554177485
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.22272486158385474
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.14059750083670053
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.13318586349487305
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.09004189610730995
+              },
+              {
+                "rank": 7,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.07592587757994262
+              }
+            ],
+            "top_documents": [
+              "knowledge/architecture-guidelines.md",
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-api-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 26.322165998863056,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6166291604417073
+              }
+            ],
+            "top_documents": [
+              "knowledge/architecture-guidelines.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          }
+        },
+        "keyword": {
+          "unfiltered": {
+            "elapsed_ms": 24.34999999968568,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": 0.0,
+              "recall_at_k": 0.0,
+              "hit_at_k": 0.0,
+              "reciprocal_rank_at_k": 0.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 24.35887500178069,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": 0.0,
+              "recall_at_k": 0.0,
+              "hit_at_k": 0.0,
+              "reciprocal_rank_at_k": 0.0
+            }
+          }
+        },
+        "hybrid": {
+          "unfiltered": {
+            "elapsed_ms": 50.80558299960103,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6166291604417073
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.28367085554177485
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.22272486158385474
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.14059750083670053
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.13318586349487305
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.09004189610730995
+              },
+              {
+                "rank": 7,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.07592587757994262
+              }
+            ],
+            "top_documents": [
+              "knowledge/architecture-guidelines.md",
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-api-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 50.68608300280175,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6166291604417073
+              }
+            ],
+            "top_documents": [
+              "knowledge/architecture-guidelines.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-02",
+      "question": "What starting architecture do the guidelines suggest for small applications with limited operational resources, and what architecture does Harborline choose?",
+      "category": "answerable",
+      "relevant_sources": [
+        "knowledge/architecture-guidelines.md",
+        "samples/harborline-architecture-spec.md"
+      ],
+      "query_embedding": {
+        "elapsed_ms": 26.698915997258155,
+        "error": null
+      },
+      "strategies": {
+        "semantic": {
+          "unfiltered": {
+            "elapsed_ms": 26.364083001681138,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5756829633901748
+              },
+              {
+                "rank": 2,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5316711981100568
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.4385526776313782
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.4216495407610865
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.23240903712538008
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.17905805582154155
+              },
+              {
+                "rank": 7,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.1450517898736261
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md",
+              "knowledge/architecture-guidelines.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.6666666666666666,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 26.391833001980558,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5756829633901748
+              },
+              {
+                "rank": 2,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5316711981100568
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md",
+              "knowledge/architecture-guidelines.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.6666666666666666,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          }
+        },
+        "keyword": {
+          "unfiltered": {
+            "elapsed_ms": 20.86845799931325,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": 0.0,
+              "recall_at_k": 0.0,
+              "hit_at_k": 0.0,
+              "reciprocal_rank_at_k": 0.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 20.869374999165302,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": 0.0,
+              "recall_at_k": 0.0,
+              "hit_at_k": 0.0,
+              "reciprocal_rank_at_k": 0.0
+            }
+          }
+        },
+        "hybrid": {
+          "unfiltered": {
+            "elapsed_ms": 47.30604100404889,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5756829633901748
+              },
+              {
+                "rank": 2,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5316711981100568
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.4385526776313782
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.4216495407610865
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.23240903712538008
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.17905805582154155
+              },
+              {
+                "rank": 7,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.1450517898736261
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md",
+              "knowledge/architecture-guidelines.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.6666666666666666,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 47.30908200144768,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5756829633901748
+              },
+              {
+                "rank": 2,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5316711981100568
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md",
+              "knowledge/architecture-guidelines.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.6666666666666666,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-03",
+      "question": "How long does Harborline hold reserved inventory and what is the maximum quantity per reservation?",
+      "category": "answerable",
+      "relevant_sources": [
+        "samples/harborline-product-spec.md"
+      ],
+      "query_embedding": {
+        "elapsed_ms": 20.368958001199644,
+        "error": null
+      },
+      "strategies": {
+        "semantic": {
+          "unfiltered": {
+            "elapsed_ms": 21.280000000842847,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.7225629687309265
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6061015490354041
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5888938552800513
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.3840089669232951
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.3286283220495817
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.2998373299788635
+              },
+              {
+                "rank": 7,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.10421996439814374
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-product-spec.md",
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 21.281458000885323,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.7225629687309265
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6061015490354041
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5888938552800513
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-product-spec.md",
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          }
+        },
+        "keyword": {
+          "unfiltered": {
+            "elapsed_ms": 20.788999998330837,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": 0.0,
+              "recall_at_k": 0.0,
+              "hit_at_k": 0.0,
+              "reciprocal_rank_at_k": 0.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 20.789624995813938,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": 0.0,
+              "recall_at_k": 0.0,
+              "hit_at_k": 0.0,
+              "reciprocal_rank_at_k": 0.0
+            }
+          }
+        },
+        "hybrid": {
+          "unfiltered": {
+            "elapsed_ms": 42.11550000036368,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.7225629687309265
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6061015490354041
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5888938552800513
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.3840089669232951
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.3286283220495817
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.2998373299788635
+              },
+              {
+                "rank": 7,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.10421996439814374
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-product-spec.md",
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 42.081415998836746,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.7225629687309265
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6061015490354041
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5888938552800513
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-product-spec.md",
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-04",
+      "question": "What should happen when two customers try to reserve the last unit concurrently, and how does Harborline prevent overselling?",
+      "category": "answerable",
+      "relevant_sources": [
+        "samples/harborline-product-spec.md",
+        "samples/harborline-architecture-spec.md"
+      ],
+      "query_embedding": {
+        "elapsed_ms": 21.70654099973035,
+        "error": null
+      },
+      "strategies": {
+        "semantic": {
+          "unfiltered": {
+            "elapsed_ms": 18.584582998300903,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6600168740759429
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.59343303363717
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5575298070907633
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.49119999899864186
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.3511250107809951
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.2914818487896189
+              },
+              {
+                "rank": 7,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.1286874417886068
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-product-spec.md",
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.6666666666666666,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 18.585750000056578,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6600168740759429
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.59343303363717
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5575298070907633
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-product-spec.md",
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.6666666666666666,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          }
+        },
+        "keyword": {
+          "unfiltered": {
+            "elapsed_ms": 23.547542001324473,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": 0.0,
+              "recall_at_k": 0.0,
+              "hit_at_k": 0.0,
+              "reciprocal_rank_at_k": 0.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 23.54804200149374,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": 0.0,
+              "recall_at_k": 0.0,
+              "hit_at_k": 0.0,
+              "reciprocal_rank_at_k": 0.0
+            }
+          }
+        },
+        "hybrid": {
+          "unfiltered": {
+            "elapsed_ms": 42.16470900064451,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6600168740759429
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.59343303363717
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5575298070907633
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.49119999899864186
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.3511250107809951
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.2914818487896189
+              },
+              {
+                "rank": 7,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.1286874417886068
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-product-spec.md",
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.6666666666666666,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 42.14079099983792,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6600168740759429
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.59343303363717
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5575298070907633
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-product-spec.md",
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.6666666666666666,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-05",
+      "question": "What HTTP method, path, request fields and header are required to create a Harborline reservation, and what does a successful creation return?",
+      "category": "answerable",
+      "relevant_sources": [
+        "samples/harborline-api-spec.md"
+      ],
+      "query_embedding": {
+        "elapsed_ms": 18.838249998225365,
+        "error": null
+      },
+      "strategies": {
+        "semantic": {
+          "unfiltered": {
+            "elapsed_ms": 16.422541997599183,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.7341315429367474
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5533365011215249
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.526189000975431
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.45184946347180954
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.37662519533934535
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.2947598959290889
+              },
+              {
+                "rank": 7,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.11850465011652112
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 16.423582997958874,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.7341315429367474
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5533365011215249
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.526189000975431
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          }
+        },
+        "keyword": {
+          "unfiltered": {
+            "elapsed_ms": 16.094375001557637,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": 0.0,
+              "recall_at_k": 0.0,
+              "hit_at_k": 0.0,
+              "reciprocal_rank_at_k": 0.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 16.094999999040738,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": 0.0,
+              "recall_at_k": 0.0,
+              "hit_at_k": 0.0,
+              "reciprocal_rank_at_k": 0.0
+            }
+          }
+        },
+        "hybrid": {
+          "unfiltered": {
+            "elapsed_ms": 32.55516699937289,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.7341315429367474
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5533365011215249
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.526189000975431
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.45184946347180954
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.37662519533934535
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.2947598959290889
+              },
+              {
+                "rank": 7,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.11850465011652112
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 32.52583299763501,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.7341315429367474
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5533365011215249
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.526189000975431
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-06",
+      "question": "How does the Harborline API handle a repeated idempotency key with the same payload versus a different payload, and for how long is the key retained?",
+      "category": "answerable",
+      "relevant_sources": [
+        "samples/harborline-api-spec.md"
+      ],
+      "query_embedding": {
+        "elapsed_ms": 19.13241700094659,
+        "error": null
+      },
+      "strategies": {
+        "semantic": {
+          "unfiltered": {
+            "elapsed_ms": 15.680374999647029,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6274264232770468
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5166632821164568
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.4497150182723999
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.2654633205576772
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.26448715521356936
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.25666932801421494
+              },
+              {
+                "rank": 7,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.18078049604776514
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 15.681374999985565,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6274264232770468
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5166632821164568
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          }
+        },
+        "keyword": {
+          "unfiltered": {
+            "elapsed_ms": 15.706624999438645,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": 0.0,
+              "recall_at_k": 0.0,
+              "hit_at_k": 0.0,
+              "reciprocal_rank_at_k": 0.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 15.707082999142585,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": 0.0,
+              "recall_at_k": 0.0,
+              "hit_at_k": 0.0,
+              "reciprocal_rank_at_k": 0.0
+            }
+          }
+        },
+        "hybrid": {
+          "unfiltered": {
+            "elapsed_ms": 31.415249999554362,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6274264232770468
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5166632821164568
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.4497150182723999
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.2654633205576772
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.26448715521356936
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.25666932801421494
+              },
+              {
+                "rank": 7,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.18078049604776514
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 31.395541001984384,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6274264232770468
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5166632821164568
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-07",
+      "question": "What happens to reserved units when a Harborline reservation expires or is cancelled, and what happens if a customer tries to confirm an expired reservation?",
+      "category": "answerable",
+      "relevant_sources": [
+        "samples/harborline-product-spec.md"
+      ],
+      "query_embedding": {
+        "elapsed_ms": 21.59758299967507,
+        "error": null
+      },
+      "strategies": {
+        "semantic": {
+          "unfiltered": {
+            "elapsed_ms": 17.317791000095895,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6053525750654261
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5716045073152934
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.47885824550911016
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.4675853113059625
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.46066941672539474
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.25850786319421903
+              },
+              {
+                "rank": 7,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.051054728125458526
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-product-spec.md",
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 0.5
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 17.318250000244007,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6053525750654261
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5716045073152934
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.47885824550911016
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 0.5
+            }
+          }
+        },
+        "keyword": {
+          "unfiltered": {
+            "elapsed_ms": 14.576292000128888,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": 0.0,
+              "recall_at_k": 0.0,
+              "hit_at_k": 0.0,
+              "reciprocal_rank_at_k": 0.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 14.576749999832828,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": 0.0,
+              "recall_at_k": 0.0,
+              "hit_at_k": 0.0,
+              "reciprocal_rank_at_k": 0.0
+            }
+          }
+        },
+        "hybrid": {
+          "unfiltered": {
+            "elapsed_ms": 31.91658300056588,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6053525750654261
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5716045073152934
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.47885824550911016
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.4675853113059625
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.46066941672539474
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.25850786319421903
+              },
+              {
+                "rank": 7,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.051054728125458526
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-product-spec.md",
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 0.5
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 31.899541998427594,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6053525750654261
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5716045073152934
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.47885824550911016
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 0.5
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-08",
+      "question": "How are reservation events recorded and published in Harborline, how often does the worker poll, and how are duplicate events handled?",
+      "category": "answerable",
+      "relevant_sources": [
+        "samples/harborline-architecture-spec.md"
+      ],
+      "query_embedding": {
+        "elapsed_ms": 20.672541002568323,
+        "error": null
+      },
+      "strategies": {
+        "semantic": {
+          "unfiltered": {
+            "elapsed_ms": 16.421749998698942,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5790094403936628
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5695204308486177
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.523816036327129
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.3631522004533114
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.34992108940137556
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.2842340980698499
+              },
+              {
+                "rank": 7,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.12128833253507809
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 0.5
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 16.422207998402882,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5790094403936628
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5695204308486177
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.523816036327129
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 0.5
+            }
+          }
+        },
+        "keyword": {
+          "unfiltered": {
+            "elapsed_ms": 13.763165999989724,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": 0.0,
+              "recall_at_k": 0.0,
+              "hit_at_k": 0.0,
+              "reciprocal_rank_at_k": 0.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 13.763499999186024,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": 0.0,
+              "recall_at_k": 0.0,
+              "hit_at_k": 0.0,
+              "reciprocal_rank_at_k": 0.0
+            }
+          }
+        },
+        "hybrid": {
+          "unfiltered": {
+            "elapsed_ms": 30.200831999536604,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5790094403936628
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5695204308486177
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.523816036327129
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.3631522004533114
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.34992108940137556
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.2842340980698499
+              },
+              {
+                "rank": 7,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.12128833253507809
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 0.5
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 30.18858199720853,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5790094403936628
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5695204308486177
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.523816036327129
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 0.5
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-09",
+      "question": "What are Harborline's RPO, RTO and p95 latency target for reservation creation?",
+      "category": "answerable",
+      "relevant_sources": [
+        "samples/harborline-architecture-spec.md"
+      ],
+      "query_embedding": {
+        "elapsed_ms": 18.489082998712547,
+        "error": null
+      },
+      "strategies": {
+        "semantic": {
+          "unfiltered": {
+            "elapsed_ms": 16.562208002142143,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6512629597626364
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.582312499422581
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5551426410675049
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.548494712963543
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.3720931334551063
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.29031940814025514
+              },
+              {
+                "rank": 7,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.19633279420928962
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-api-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 16.562833003263222,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6512629597626364
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.582312499422581
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5551426410675049
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-api-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          }
+        },
+        "keyword": {
+          "unfiltered": {
+            "elapsed_ms": 14.463542000157759,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6512629597626364
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 14.464167001278838,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6512629597626364
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          }
+        },
+        "hybrid": {
+          "unfiltered": {
+            "elapsed_ms": 31.064791000972036,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6512629597626364
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.582312499422581
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5551426410675049
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.548494712963543
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.3720931334551063
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.29031940814025514
+              },
+              {
+                "rank": 7,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.19633279420928962
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-api-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 31.037834003655007,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6512629597626364
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.582312499422581
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5551426410675049
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-api-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-10",
+      "question": "What retention period applies to Harborline reservation creation?",
+      "category": "ambiguous",
+      "relevant_sources": [
+        "samples/harborline-product-spec.md",
+        "samples/harborline-api-spec.md"
+      ],
+      "query_embedding": {
+        "elapsed_ms": 16.157750000274973,
+        "error": null
+      },
+      "strategies": {
+        "semantic": {
+          "unfiltered": {
+            "elapsed_ms": 16.25150000108988,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6368977807103277
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.611577033996582
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5785049451288624
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.39547213288975624
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.3480590387600375
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.30385273053017703
+              },
+              {
+                "rank": 7,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.10930736269398722
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-product-spec.md",
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.6666666666666666,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 16.252541001449572,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6368977807103277
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.611577033996582
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5785049451288624
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-product-spec.md",
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.6666666666666666,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          }
+        },
+        "keyword": {
+          "unfiltered": {
+            "elapsed_ms": 15.527333001955412,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": 0.0,
+              "recall_at_k": 0.0,
+              "hit_at_k": 0.0,
+              "reciprocal_rank_at_k": 0.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 15.527791001659352,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": 0.0,
+              "recall_at_k": 0.0,
+              "hit_at_k": 0.0,
+              "reciprocal_rank_at_k": 0.0
+            }
+          }
+        },
+        "hybrid": {
+          "unfiltered": {
+            "elapsed_ms": 31.805791000806494,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6368977807103277
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.611577033996582
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5785049451288624
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.39547213288975624
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.3480590387600375
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.30385273053017703
+              },
+              {
+                "rank": 7,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.10930736269398722
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-product-spec.md",
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.6666666666666666,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 31.787125000846572,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6368977807103277
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.611577033996582
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5785049451288624
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-product-spec.md",
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.6666666666666666,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-11",
+      "question": "What is Harborline's recovery target?",
+      "category": "ambiguous",
+      "relevant_sources": [
+        "samples/harborline-architecture-spec.md"
+      ],
+      "query_embedding": {
+        "elapsed_ms": 19.56029199936893,
+        "error": null
+      },
+      "strategies": {
+        "semantic": {
+          "unfiltered": {
+            "elapsed_ms": 16.27191599982325,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.4836202273595206
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.443910118574508
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.4265986680984497
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.20548660175462374
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.16042719247503268
+              },
+              {
+                "rank": 6,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.13176456879166198
+              },
+              {
+                "rank": 7,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.12997205496167574
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-api-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 16.272957996989135,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.4836202273595206
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          }
+        },
+        "keyword": {
+          "unfiltered": {
+            "elapsed_ms": 16.630499998427695,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.4836202273595206
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 16.630999998596963,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.4836202273595206
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          }
+        },
+        "hybrid": {
+          "unfiltered": {
+            "elapsed_ms": 32.94708299654303,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.4836202273595206
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.443910118574508
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.4265986680984497
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.20548660175462374
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.16042719247503268
+              },
+              {
+                "rank": 6,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.13176456879166198
+              },
+              {
+                "rank": 7,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.12997205496167574
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-api-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 32.91016599541763,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.4836202273595206
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-12",
+      "question": "Which HTTP status code should Harborline return when reservation creation fails?",
+      "category": "ambiguous",
+      "relevant_sources": [
+        "samples/harborline-api-spec.md"
+      ],
+      "query_embedding": {
+        "elapsed_ms": 18.6685420012509,
+        "error": null
+      },
+      "strategies": {
+        "semantic": {
+          "unfiltered": {
+            "elapsed_ms": 14.296792000095593,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.69168360878924
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5390473832403342
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5259621112391853
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.47176734286133226
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.4011249303147302
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.3191101861795652
+              },
+              {
+                "rank": 7,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.15017912386780474
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 14.297334000730189,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.69168360878924
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5390473832403342
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5259621112391853
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          }
+        },
+        "keyword": {
+          "unfiltered": {
+            "elapsed_ms": 13.963249999505933,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": 0.0,
+              "recall_at_k": 0.0,
+              "hit_at_k": 0.0,
+              "reciprocal_rank_at_k": 0.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 13.963540997792734,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": 0.0,
+              "recall_at_k": 0.0,
+              "hit_at_k": 0.0,
+              "reciprocal_rank_at_k": 0.0
+            }
+          }
+        },
+        "hybrid": {
+          "unfiltered": {
+            "elapsed_ms": 28.277666999201756,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.69168360878924
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5390473832403342
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5259621112391853
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.47176734286133226
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.4011249303147302
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.3191101861795652
+              },
+              {
+                "rank": 7,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.15017912386780474
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 28.264749998925254,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.69168360878924
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5390473832403342
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5259621112391853
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-api-spec.md",
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": 0.3333333333333333,
+              "recall_at_k": 1.0,
+              "hit_at_k": 1.0,
+              "reciprocal_rank_at_k": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-13",
+      "question": "What message broker product and version does Harborline use?",
+      "category": "unanswerable",
+      "relevant_sources": [],
+      "query_embedding": {
+        "elapsed_ms": 19.19770799941034,
+        "error": null
+      },
+      "strategies": {
+        "semantic": {
+          "unfiltered": {
+            "elapsed_ms": 16.17616600196925,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5169529010681578
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.4468420414234433
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.3965620696544647
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.18488230362183766
+              },
+              {
+                "rank": 5,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.17681864957920634
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.09501699179512224
+              },
+              {
+                "rank": 7,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.09078281035628255
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-api-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": null,
+              "recall_at_k": null,
+              "hit_at_k": null,
+              "reciprocal_rank_at_k": null
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 16.177083001821302,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5169529010681578
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": null,
+              "recall_at_k": null,
+              "hit_at_k": null,
+              "reciprocal_rank_at_k": null
+            }
+          }
+        },
+        "keyword": {
+          "unfiltered": {
+            "elapsed_ms": 17.366624997521285,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": null,
+              "recall_at_k": null,
+              "hit_at_k": null,
+              "reciprocal_rank_at_k": null
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 17.367207998177037,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": null,
+              "recall_at_k": null,
+              "hit_at_k": null,
+              "reciprocal_rank_at_k": null
+            }
+          }
+        },
+        "hybrid": {
+          "unfiltered": {
+            "elapsed_ms": 33.57358299763291,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5169529010681578
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.4468420414234433
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.3965620696544647
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.18488230362183766
+              },
+              {
+                "rank": 5,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.17681864957920634
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.09501699179512224
+              },
+              {
+                "rank": 7,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.09078281035628255
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-api-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": null,
+              "recall_at_k": null,
+              "hit_at_k": null,
+              "reciprocal_rank_at_k": null
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 33.549166000739206,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5169529010681578
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": null,
+              "recall_at_k": null,
+              "hit_at_k": null,
+              "reciprocal_rank_at_k": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-14",
+      "question": "How many reservation requests per second are configured in Harborline's load test?",
+      "category": "unanswerable",
+      "relevant_sources": [],
+      "query_embedding": {
+        "elapsed_ms": 17.72108300065156,
+        "error": null
+      },
+      "strategies": {
+        "semantic": {
+          "unfiltered": {
+            "elapsed_ms": 17.789166999136796,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6127204664183039
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5712255664871166
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5669195731782445
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.4664889971150472
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.38878325619398235
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.3057979345321742
+              },
+              {
+                "rank": 7,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.1794023834590408
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-api-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": null,
+              "recall_at_k": null,
+              "hit_at_k": null,
+              "reciprocal_rank_at_k": null
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 17.789666999306064,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6127204664183039
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5712255664871166
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5669195731782445
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-api-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": null,
+              "recall_at_k": null,
+              "hit_at_k": null,
+              "reciprocal_rank_at_k": null
+            }
+          }
+        },
+        "keyword": {
+          "unfiltered": {
+            "elapsed_ms": 14.527416999044362,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": null,
+              "recall_at_k": null,
+              "hit_at_k": null,
+              "reciprocal_rank_at_k": null
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 14.527750998240663,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": null,
+              "recall_at_k": null,
+              "hit_at_k": null,
+              "reciprocal_rank_at_k": null
+            }
+          }
+        },
+        "hybrid": {
+          "unfiltered": {
+            "elapsed_ms": 32.33479199843714,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6127204664183039
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5712255664871166
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5669195731782445
+              },
+              {
+                "rank": 4,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.4664889971150472
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.38878325619398235
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.3057979345321742
+              },
+              {
+                "rank": 7,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.1794023834590408
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-api-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": null,
+              "recall_at_k": null,
+              "hit_at_k": null,
+              "reciprocal_rank_at_k": null
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 32.32095899511478,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.6127204664183039
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5712255664871166
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5669195731782445
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-api-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": null,
+              "recall_at_k": null,
+              "hit_at_k": null,
+              "reciprocal_rank_at_k": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-15",
+      "question": "What is the hourly hosting price for Harborline's production PostgreSQL database?",
+      "category": "unanswerable",
+      "relevant_sources": [],
+      "query_embedding": {
+        "elapsed_ms": 18.800624999130378,
+        "error": null
+      },
+      "strategies": {
+        "semantic": {
+          "unfiltered": {
+            "elapsed_ms": 16.71833300133585,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5974895776066333
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.4076759583660329
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.3960317193279185
+              },
+              {
+                "rank": 4,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.31905147305591175
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.29947693940859677
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.17415191166235
+              },
+              {
+                "rank": 7,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.1740064478522344
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-api-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": null,
+              "recall_at_k": null,
+              "hit_at_k": null,
+              "reciprocal_rank_at_k": null
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 16.71895799881895,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5974895776066333
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": null,
+              "recall_at_k": null,
+              "hit_at_k": null,
+              "reciprocal_rank_at_k": null
+            }
+          }
+        },
+        "keyword": {
+          "unfiltered": {
+            "elapsed_ms": 15.484457999264123,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": null,
+              "recall_at_k": null,
+              "hit_at_k": null,
+              "reciprocal_rank_at_k": null
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 15.484707997529767,
+            "error": null,
+            "ranking": [],
+            "top_documents": [],
+            "metrics": {
+              "precision_at_k": null,
+              "recall_at_k": null,
+              "hit_at_k": null,
+              "reciprocal_rank_at_k": null
+            }
+          }
+        },
+        "hybrid": {
+          "unfiltered": {
+            "elapsed_ms": 32.21966600176529,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5974895776066333
+              },
+              {
+                "rank": 2,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.4076759583660329
+              },
+              {
+                "rank": 3,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.3960317193279185
+              },
+              {
+                "rank": 4,
+                "source": "knowledge/architecture-guidelines.md",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.31905147305591175
+              },
+              {
+                "rank": 5,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.29947693940859677
+              },
+              {
+                "rank": 6,
+                "source": "samples/harborline-api-spec.md",
+                "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.17415191166235
+              },
+              {
+                "rank": 7,
+                "source": "samples/harborline-product-spec.md",
+                "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+                "chunk_index": 1,
+                "page_number": null,
+                "cosine_similarity": 0.1740064478522344
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md",
+              "samples/harborline-api-spec.md",
+              "samples/harborline-product-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": null,
+              "recall_at_k": null,
+              "hit_at_k": null,
+              "reciprocal_rank_at_k": null
+            }
+          },
+          "eligible": {
+            "elapsed_ms": 32.20608300034655,
+            "error": null,
+            "ranking": [
+              {
+                "rank": 1,
+                "source": "samples/harborline-architecture-spec.md",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "chunk_index": 0,
+                "page_number": null,
+                "cosine_similarity": 0.5974895776066333
+              }
+            ],
+            "top_documents": [
+              "samples/harborline-architecture-spec.md"
+            ],
+            "metrics": {
+              "precision_at_k": null,
+              "recall_at_k": null,
+              "hit_at_k": null,
+              "reciprocal_rank_at_k": null
+            }
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "matched_case_ids": [
+      "eval-01",
+      "eval-02",
+      "eval-03",
+      "eval-04",
+      "eval-05",
+      "eval-06",
+      "eval-07",
+      "eval-08",
+      "eval-09",
+      "eval-10",
+      "eval-11",
+      "eval-12",
+      "eval-13",
+      "eval-14",
+      "eval-15"
+    ],
+    "excluded_case_ids": [],
+    "strategies": {
+      "semantic": {
+        "unfiltered": {
+          "k": 3,
+          "scored_case_count": 12,
+          "cases_without_relevance": [
+            "eval-13",
+            "eval-14",
+            "eval-15"
+          ],
+          "precision_at_k": 0.4166666666666667,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr_at_k": 0.9166666666666666,
+          "median_retrieval_ms": 16.562208002142143,
+          "failures": {},
+          "incomplete_recall_case_ids": [],
+          "unanswerable_with_results": [
+            "eval-13",
+            "eval-14",
+            "eval-15"
+          ],
+          "ambiguous_with_off_label_results": [
+            "eval-10",
+            "eval-11",
+            "eval-12"
+          ],
+          "ambiguous_missing_relevance": []
+        },
+        "eligible": {
+          "k": 3,
+          "scored_case_count": 12,
+          "cases_without_relevance": [
+            "eval-13",
+            "eval-14",
+            "eval-15"
+          ],
+          "precision_at_k": 0.4166666666666667,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr_at_k": 0.9166666666666666,
+          "median_retrieval_ms": 16.562833003263222,
+          "failures": {},
+          "incomplete_recall_case_ids": [],
+          "unanswerable_with_results": [
+            "eval-13",
+            "eval-14",
+            "eval-15"
+          ],
+          "ambiguous_with_off_label_results": [
+            "eval-10",
+            "eval-12"
+          ],
+          "ambiguous_missing_relevance": []
+        }
+      },
+      "keyword": {
+        "unfiltered": {
+          "k": 3,
+          "scored_case_count": 12,
+          "cases_without_relevance": [
+            "eval-13",
+            "eval-14",
+            "eval-15"
+          ],
+          "precision_at_k": 0.05555555555555555,
+          "recall_at_k": 0.16666666666666666,
+          "hit_rate_at_k": 0.16666666666666666,
+          "mrr_at_k": 0.16666666666666666,
+          "median_retrieval_ms": 15.706624999438645,
+          "failures": {},
+          "incomplete_recall_case_ids": [
+            "eval-01",
+            "eval-02",
+            "eval-03",
+            "eval-04",
+            "eval-05",
+            "eval-06",
+            "eval-07",
+            "eval-08",
+            "eval-10",
+            "eval-12"
+          ],
+          "unanswerable_with_results": [],
+          "ambiguous_with_off_label_results": [],
+          "ambiguous_missing_relevance": [
+            "eval-10",
+            "eval-12"
+          ]
+        },
+        "eligible": {
+          "k": 3,
+          "scored_case_count": 12,
+          "cases_without_relevance": [
+            "eval-13",
+            "eval-14",
+            "eval-15"
+          ],
+          "precision_at_k": 0.05555555555555555,
+          "recall_at_k": 0.16666666666666666,
+          "hit_rate_at_k": 0.16666666666666666,
+          "mrr_at_k": 0.16666666666666666,
+          "median_retrieval_ms": 15.707082999142585,
+          "failures": {},
+          "incomplete_recall_case_ids": [
+            "eval-01",
+            "eval-02",
+            "eval-03",
+            "eval-04",
+            "eval-05",
+            "eval-06",
+            "eval-07",
+            "eval-08",
+            "eval-10",
+            "eval-12"
+          ],
+          "unanswerable_with_results": [],
+          "ambiguous_with_off_label_results": [],
+          "ambiguous_missing_relevance": [
+            "eval-10",
+            "eval-12"
+          ]
+        }
+      },
+      "hybrid": {
+        "unfiltered": {
+          "k": 3,
+          "scored_case_count": 12,
+          "cases_without_relevance": [
+            "eval-13",
+            "eval-14",
+            "eval-15"
+          ],
+          "precision_at_k": 0.4166666666666667,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr_at_k": 0.9166666666666666,
+          "median_retrieval_ms": 32.33479199843714,
+          "failures": {},
+          "incomplete_recall_case_ids": [],
+          "unanswerable_with_results": [
+            "eval-13",
+            "eval-14",
+            "eval-15"
+          ],
+          "ambiguous_with_off_label_results": [
+            "eval-10",
+            "eval-11",
+            "eval-12"
+          ],
+          "ambiguous_missing_relevance": []
+        },
+        "eligible": {
+          "k": 3,
+          "scored_case_count": 12,
+          "cases_without_relevance": [
+            "eval-13",
+            "eval-14",
+            "eval-15"
+          ],
+          "precision_at_k": 0.4166666666666667,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr_at_k": 0.9166666666666666,
+          "median_retrieval_ms": 32.32095899511478,
+          "failures": {},
+          "incomplete_recall_case_ids": [],
+          "unanswerable_with_results": [
+            "eval-13",
+            "eval-14",
+            "eval-15"
+          ],
+          "ambiguous_with_off_label_results": [
+            "eval-10",
+            "eval-12"
+          ],
+          "ambiguous_missing_relevance": []
+        }
+      }
+    }
+  }
+}
