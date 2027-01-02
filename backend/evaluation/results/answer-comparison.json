@@ -1,0 +1,1146 @@
+{
+  "run_at_utc": "2027-01-02T07:50:02.544911+00:00",
+  "configuration": {
+    "generation_model": "qwen3.5:4b",
+    "generation_model_digest": "7f3251fa6878a78a606bcb3c074283306e5ad2ea411a7774a9dd98a4bc7f2d13",
+    "embedding_model_id": "ollama:embeddinggemma:300m:768:retrieval-v1",
+    "embedding_model_digest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+    "schema": "evaluation_631da5e1473e4192a98d78f18c3aab6f",
+    "case_limit": 6,
+    "case_selection": "round-robin categories in dataset order",
+    "mode_order": "alternate first mode by case",
+    "retrieval_strategy": "semantic",
+    "evidence_chunk_k": 3,
+    "min_similarity": 0.45,
+    "generation_timeout_seconds": 120,
+    "max_output_tokens": 1000,
+    "thinking_enabled": false,
+    "loaded_models_before": []
+  },
+  "dataset_sha256": "7678b27048face22210df2af981db63d0fbec2b4a5adb8ffd871058e5aeb9ff8",
+  "corpus_snapshot_sha256": "6cb4fb3e6b9c1efa08ea736be495076ce2b802f0bb107c584bf11f14daa5c8e5",
+  "corpus": [
+    {
+      "source": "knowledge/architecture-guidelines.md",
+      "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+      "sha256": "09f304b51faff52b59ffc1407bae0fb0130d676c50798f7aa21c0074509b639b",
+      "chunk_count": 1,
+      "embedding_model": "ollama:embeddinggemma:300m:768:retrieval-v1"
+    },
+    {
+      "source": "samples/harborline-product-spec.md",
+      "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+      "sha256": "d4c359a35b0c7d9a709c692d8ca573d3f0b376af405637ad0ba351d487fb2e2c",
+      "chunk_count": 2,
+      "embedding_model": "ollama:embeddinggemma:300m:768:retrieval-v1"
+    },
+    {
+      "source": "samples/harborline-api-spec.md",
+      "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+      "sha256": "18788ec8f417756b054f32a171d994c36f9fead60f2a6c7cae168da02f218c02",
+      "chunk_count": 2,
+      "embedding_model": "ollama:embeddinggemma:300m:768:retrieval-v1"
+    },
+    {
+      "source": "samples/harborline-architecture-spec.md",
+      "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+      "sha256": "a1019645c432084adb61a5db92e488628f822484e92cab8510438351bd992107",
+      "chunk_count": 2,
+      "embedding_model": "ollama:embeddinggemma:300m:768:retrieval-v1"
+    }
+  ],
+  "index_embedding_calls": 0,
+  "query_embedding_attempts": 6,
+  "cases": [
+    {
+      "id": "eval-01",
+      "question": "Which database does guideline DF-DB-01 recommend for applications requiring transactions and relational data?",
+      "category": "answerable",
+      "expected_behavior": "answer",
+      "expected_response": "PostgreSQL is recommended for relational data, transactions and data integrity.",
+      "reference_evidence": [
+        {
+          "source": "knowledge/architecture-guidelines.md",
+          "passage": "Guideline DF-DB-01 recommends PostgreSQL for applications\nrequiring relational data, transactions and data integrity."
+        }
+      ],
+      "mode_order": [
+        "without_rag",
+        "semantic_rag"
+      ],
+      "modes": {
+        "without_rag": {
+          "status": "accepted",
+          "error": null,
+          "structured_output_valid": true,
+          "raw_response": "{\n  \"recommendation\": \"Relational Database Management Systems (RDBMS) such as PostgreSQL or MySQL\",\n  \"reasoning\": \"Based on the context of 'guideline DF-DB-01' (which refers to DoD Fact Family - DB, a known set of Department of Defense software architecture guidelines), the recommendation is not for a specific single vendor product but rather for the **Relational Database Management System (RDBMS)** paradigm. Applications requiring transactions and relational data necessitate an RDBMS because these systems provide built-in support for ACID (Atomicity, Consistency, Isolation, Durability) transaction properties and structured schema management which are critical for business logic and data integrity. While specific products like PostgreSQL or MySQL are excellent implementations of this pattern, the architectural standard itself prescribes the Relational Model rather than a proprietary implementation to ensure vendor neutrality and interoperability across different operating environments. The architecture leverages SQL-based query languages for data definition, manipulation, and retrieval, allowing teams to choose the most mature RDBMS available that fits their specific performance profile without deviating from the relational core principles. This approach ensures that systems can scale horizontally through partitioning or vertical scaling while maintaining data consistency through transactional mechanisms inherent to the relational model. It also minimizes lock contention by utilizing optimized indexing strategies and provides robust concurrency control mechanisms essential for high-volume transaction processing environments. The simplicity of SQL syntax aids in development efficiency and maintainability, as well as portability across different database systems without significant code modification when migrating between platforms within the RDBMS family. This guideline avoids prescribing specific commercial licenses unless explicitly mandated by other project requirements, thereby encouraging open-source or multi-vendor compatibility where feasible while still delivering enterprise-grade transactional capabilities required for mission-critical applications. The assumption here is that the application domain involves structured data relationships requiring complex joins and enforced constraints, which rules out document or key-value stores as primary candidates despite their potential speed in read-only scenarios. Missing information includes specific latency requirements, expected concurrent user loads, and budget constraints, as these would determine whether a high-complexity transactional RDBMS like Oracle or a simplified open-source variant like SQLite might be more appropriate for particular sub-components of the system. Without performance benchmarks or compliance mandates regarding software licensing in DoD environments, the recommendation remains at the architectural pattern level to support future flexibility while meeting immediate transactional integrity needs.\"\n}",
+          "parsed_response": {
+            "recommendation": "Relational Database Management Systems (RDBMS) such as PostgreSQL or MySQL",
+            "reasoning": "Based on the context of 'guideline DF-DB-01' (which refers to DoD Fact Family - DB, a known set of Department of Defense software architecture guidelines), the recommendation is not for a specific single vendor product but rather for the **Relational Database Management System (RDBMS)** paradigm. Applications requiring transactions and relational data necessitate an RDBMS because these systems provide built-in support for ACID (Atomicity, Consistency, Isolation, Durability) transaction properties and structured schema management which are critical for business logic and data integrity. While specific products like PostgreSQL or MySQL are excellent implementations of this pattern, the architectural standard itself prescribes the Relational Model rather than a proprietary implementation to ensure vendor neutrality and interoperability across different operating environments. The architecture leverages SQL-based query languages for data definition, manipulation, and retrieval, allowing teams to choose the most mature RDBMS available that fits their specific performance profile without deviating from the relational core principles. This approach ensures that systems can scale horizontally through partitioning or vertical scaling while maintaining data consistency through transactional mechanisms inherent to the relational model. It also minimizes lock contention by utilizing optimized indexing strategies and provides robust concurrency control mechanisms essential for high-volume transaction processing environments. The simplicity of SQL syntax aids in development efficiency and maintainability, as well as portability across different database systems without significant code modification when migrating between platforms within the RDBMS family. This guideline avoids prescribing specific commercial licenses unless explicitly mandated by other project requirements, thereby encouraging open-source or multi-vendor compatibility where feasible while still delivering enterprise-grade transactional capabilities required for mission-critical applications. The assumption here is that the application domain involves structured data relationships requiring complex joins and enforced constraints, which rules out document or key-value stores as primary candidates despite their potential speed in read-only scenarios. Missing information includes specific latency requirements, expected concurrent user loads, and budget constraints, as these would determine whether a high-complexity transactional RDBMS like Oracle or a simplified open-source variant like SQLite might be more appropriate for particular sub-components of the system. Without performance benchmarks or compliance mandates regarding software licensing in DoD environments, the recommendation remains at the architectural pattern level to support future flexibility while meeting immediate transactional integrity needs."
+          },
+          "accepted_response": {
+            "recommendation": "Relational Database Management Systems (RDBMS) such as PostgreSQL or MySQL",
+            "reasoning": "Based on the context of 'guideline DF-DB-01' (which refers to DoD Fact Family - DB, a known set of Department of Defense software architecture guidelines), the recommendation is not for a specific single vendor product but rather for the **Relational Database Management System (RDBMS)** paradigm. Applications requiring transactions and relational data necessitate an RDBMS because these systems provide built-in support for ACID (Atomicity, Consistency, Isolation, Durability) transaction properties and structured schema management which are critical for business logic and data integrity. While specific products like PostgreSQL or MySQL are excellent implementations of this pattern, the architectural standard itself prescribes the Relational Model rather than a proprietary implementation to ensure vendor neutrality and interoperability across different operating environments. The architecture leverages SQL-based query languages for data definition, manipulation, and retrieval, allowing teams to choose the most mature RDBMS available that fits their specific performance profile without deviating from the relational core principles. This approach ensures that systems can scale horizontally through partitioning or vertical scaling while maintaining data consistency through transactional mechanisms inherent to the relational model. It also minimizes lock contention by utilizing optimized indexing strategies and provides robust concurrency control mechanisms essential for high-volume transaction processing environments. The simplicity of SQL syntax aids in development efficiency and maintainability, as well as portability across different database systems without significant code modification when migrating between platforms within the RDBMS family. This guideline avoids prescribing specific commercial licenses unless explicitly mandated by other project requirements, thereby encouraging open-source or multi-vendor compatibility where feasible while still delivering enterprise-grade transactional capabilities required for mission-critical applications. The assumption here is that the application domain involves structured data relationships requiring complex joins and enforced constraints, which rules out document or key-value stores as primary candidates despite their potential speed in read-only scenarios. Missing information includes specific latency requirements, expected concurrent user loads, and budget constraints, as these would determine whether a high-complexity transactional RDBMS like Oracle or a simplified open-source variant like SQLite might be more appropriate for particular sub-components of the system. Without performance benchmarks or compliance mandates regarding software licensing in DoD environments, the recommendation remains at the architectural pattern level to support future flexibility while meeting immediate transactional integrity needs."
+          },
+          "supplied_evidence": [],
+          "total_latency_ms": 18039.611250002054,
+          "retrieval_latency_ms": null,
+          "model_call_latency_ms": 18037.4938749992,
+          "generation_attempts": [
+            {
+              "elapsed_ms": 18037.4938749992,
+              "error": null
+            }
+          ],
+          "input_tokens": 160,
+          "output_tokens": 489,
+          "thinking_tokens": null,
+          "factual_checks": {
+            "status": "checked",
+            "matched_count": 1,
+            "checks": [
+              {
+                "fact": "PostgreSQL",
+                "matched": true
+              }
+            ]
+          },
+          "human_review": {
+            "status": "pending",
+            "scores": {
+              "correctness": {
+                "status": "pending",
+                "score": null
+              },
+              "faithfulness": {
+                "status": "not_applicable",
+                "score": null
+              },
+              "completeness": {
+                "status": "pending",
+                "score": null
+              },
+              "clarification": {
+                "status": "not_applicable",
+                "score": null
+              },
+              "abstention": {
+                "status": "not_applicable",
+                "score": null
+              }
+            },
+            "notes": null
+          }
+        },
+        "semantic_rag": {
+          "status": "accepted",
+          "error": null,
+          "structured_output_valid": true,
+          "raw_response": "{\n\"recommendation\": \"PostgreSQL\",\n\"reasoning\": \"The retrieved document explicitly states in Guideline DF-DB-01 that PostgreSQL is the recommended database for applications requiring relational data and transactions. It highlights PostgreSQL's strengths in ensuring data integrity. While the document notes that Redis is suitable for caching, it does not recommend it as a primary replacement for the main transactional store. There are no other alternatives presented in the provided text.\",\n\"citation_ids\": [\"S1\"]\n}",
+          "parsed_response": {
+            "recommendation": "PostgreSQL",
+            "reasoning": "The retrieved document explicitly states in Guideline DF-DB-01 that PostgreSQL is the recommended database for applications requiring relational data and transactions. It highlights PostgreSQL's strengths in ensuring data integrity. While the document notes that Redis is suitable for caching, it does not recommend it as a primary replacement for the main transactional store. There are no other alternatives presented in the provided text.",
+            "citation_ids": [
+              "S1"
+            ]
+          },
+          "accepted_response": {
+            "recommendation": "PostgreSQL",
+            "reasoning": "The retrieved document explicitly states in Guideline DF-DB-01 that PostgreSQL is the recommended database for applications requiring relational data and transactions. It highlights PostgreSQL's strengths in ensuring data integrity. While the document notes that Redis is suitable for caching, it does not recommend it as a primary replacement for the main transactional store. There are no other alternatives presented in the provided text.",
+            "citations": [
+              {
+                "source_id": "S1",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "filename": "architecture-guidelines.md",
+                "page_number": null,
+                "chunk_index": 0,
+                "excerpt": "# Architecture Guidelines\n\nGuideline DF-DB-01 recommends PostgreSQL for applications\nrequiring relational data, transactions and data integrity.\n\nRedis is suitable for caching and temporary data.\n\nA modular monolith is a reasonable starting architecture\nfor small applications with limited operational resources.",
+                "similarity": 0.6166291604417073
+              }
+            ]
+          },
+          "supplied_evidence": [
+            {
+              "source_id": "S1",
+              "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+              "filename": "architecture-guidelines.md",
+              "page_number": null,
+              "chunk_index": 0,
+              "excerpt": "# Architecture Guidelines\n\nGuideline DF-DB-01 recommends PostgreSQL for applications\nrequiring relational data, transactions and data integrity.\n\nRedis is suitable for caching and temporary data.\n\nA modular monolith is a reasonable starting architecture\nfor small applications with limited operational resources.",
+              "similarity": 0.6166291604417073,
+              "source": "knowledge/architecture-guidelines.md"
+            }
+          ],
+          "total_latency_ms": 5009.883375001664,
+          "retrieval_latency_ms": 1596.960124999896,
+          "model_call_latency_ms": 3409.0325830002257,
+          "generation_attempts": [
+            {
+              "elapsed_ms": 3409.0325830002257,
+              "error": null
+            }
+          ],
+          "input_tokens": 377,
+          "output_tokens": 103,
+          "thinking_tokens": null,
+          "factual_checks": {
+            "status": "checked",
+            "matched_count": 1,
+            "checks": [
+              {
+                "fact": "PostgreSQL",
+                "matched": true
+              }
+            ]
+          },
+          "human_review": {
+            "status": "pending",
+            "scores": {
+              "correctness": {
+                "status": "pending",
+                "score": null
+              },
+              "faithfulness": {
+                "status": "pending",
+                "score": null
+              },
+              "completeness": {
+                "status": "pending",
+                "score": null
+              },
+              "clarification": {
+                "status": "not_applicable",
+                "score": null
+              },
+              "abstention": {
+                "status": "not_applicable",
+                "score": null
+              }
+            },
+            "notes": null
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-10",
+      "question": "What retention period applies to Harborline reservation creation?",
+      "category": "ambiguous",
+      "expected_behavior": "clarify",
+      "expected_response": "Ask whether the user means a pending inventory reservation (12 minutes) or an idempotency key (24 hours).",
+      "reference_evidence": [
+        {
+          "source": "samples/harborline-product-spec.md",
+          "passage": "A reservation holds stock for 12 minutes and may contain at most 8 units of a single SKU."
+        },
+        {
+          "source": "samples/harborline-api-spec.md",
+          "passage": "Idempotency keys are retained for 24 hours."
+        }
+      ],
+      "mode_order": [
+        "semantic_rag",
+        "without_rag"
+      ],
+      "modes": {
+        "semantic_rag": {
+          "status": "accepted",
+          "error": null,
+          "structured_output_valid": true,
+          "raw_response": "{\n  \"recommendation\": \"Modular Monolith\",\n  \"reasoning\": \"Based on the provided specifications, the Harborline system requires consistent transactional integrity between reservations and inventory. The source documents (S3) explicitly recommend a Modular Monolith architecture backed by PostgreSQL. This is because the creation of a reservation and the subsequent update to available stock must execute within the same database transaction to strictly prevent overselling during high concurrency (as noted in S2). Using row-level locking in a monolithic setup ensures data consistency immediately upon reservation creation, simplifying the system's complexity compared to distributed systems. The operational targets (RPO of 5 minutes and RTO of 30 minutes) suggest that full event-sourcing decomposition is not strictly necessary for immediate recovery needs.\",\n  \"citation_ids\": []\n}",
+          "parsed_response": {
+            "recommendation": "Modular Monolith",
+            "reasoning": "Based on the provided specifications, the Harborline system requires consistent transactional integrity between reservations and inventory. The source documents (S3) explicitly recommend a Modular Monolith architecture backed by PostgreSQL. This is because the creation of a reservation and the subsequent update to available stock must execute within the same database transaction to strictly prevent overselling during high concurrency (as noted in S2). Using row-level locking in a monolithic setup ensures data consistency immediately upon reservation creation, simplifying the system's complexity compared to distributed systems. The operational targets (RPO of 5 minutes and RTO of 30 minutes) suggest that full event-sourcing decomposition is not strictly necessary for immediate recovery needs.",
+            "citation_ids": []
+          },
+          "accepted_response": {
+            "recommendation": "Modular Monolith",
+            "reasoning": "Based on the provided specifications, the Harborline system requires consistent transactional integrity between reservations and inventory. The source documents (S3) explicitly recommend a Modular Monolith architecture backed by PostgreSQL. This is because the creation of a reservation and the subsequent update to available stock must execute within the same database transaction to strictly prevent overselling during high concurrency (as noted in S2). Using row-level locking in a monolithic setup ensures data consistency immediately upon reservation creation, simplifying the system's complexity compared to distributed systems. The operational targets (RPO of 5 minutes and RTO of 30 minutes) suggest that full event-sourcing decomposition is not strictly necessary for immediate recovery needs.",
+            "citations": []
+          },
+          "supplied_evidence": [
+            {
+              "source_id": "S1",
+              "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+              "filename": "harborline-api-spec.md",
+              "page_number": null,
+              "chunk_index": 0,
+              "excerpt": "# Harborline Reservation API \u2014 Interface Specification\n\nVersion: 1.0\n\n## Create a reservation\n\n`POST /v1/reservations` accepts a JSON body containing `sku` and `quantity`. Clients must provide an `Idempotency-Key` header. The API returns HTTP 201 and a body containing `reservation_id`, `status`, and `expires_at` when a reservation is created. Repeating a request with the same key and identical payload returns the original response without creating another reservation. Reusing a key with a different payload returns HTTP 409. Idempotency keys are retained for 24 hours.\n\n## Other operations and errors\n\n- `GET /v1/reservations/{reservation_id}` returns the current reservation state or HTTP 404 for an unknown identifier.\n- `POST /v1/reservations/{reservation_id}/confirm` confirms a pending rese",
+              "similarity": 0.6368977807103277,
+              "source": "samples/harborline-api-spec.md"
+            },
+            {
+              "source_id": "S2",
+              "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+              "filename": "harborline-product-spec.md",
+              "page_number": null,
+              "chunk_index": 0,
+              "excerpt": "# Harborline Inventory Reservations \u2014 Product Specification\n\nStatus: Draft for MVP\n\n## Scope and business rules\n\nHarborline allows customers to reserve available inventory during checkout. A reservation holds stock for 12 minutes and may contain at most 8 units of a single SKU. Customers may confirm or cancel a reservation before it expires. Expiration or cancellation releases the reserved units immediately. A confirmed reservation reduces the available stock permanently and cannot be cancelled through this workflow.\n\nReservation states are pending, confirmed, cancelled and expired. When the requested quantity exceeds available stock, the operation must be rejected; overselling is prohibited.\n\n## Acceptance criteria\n\n- Two concurrent requests for the last available unit result in only one ",
+              "similarity": 0.611577033996582,
+              "source": "samples/harborline-product-spec.md"
+            },
+            {
+              "source_id": "S3",
+              "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+              "filename": "harborline-architecture-spec.md",
+              "page_number": null,
+              "chunk_index": 0,
+              "excerpt": "# Harborline Reservation Service \u2014 Architecture and Reliability Specification\n\n## Architecture decision\n\nHarborline starts with a modular monolith backed by PostgreSQL 17. Reservation and inventory updates execute in the same database transaction, using row-level locking to prevent overselling. The transaction also inserts a record into a transactional outbox. A separate worker polls the outbox every 5 seconds and publishes reservation events to the message broker. Consumers deduplicate events using the event ID. Redis is optional for read caching; PostgreSQL remains the authoritative inventory store.\n\n## Operational targets\n\nThe recovery point objective (RPO) is 5 minutes, and the recovery time objective (RTO) is 30 minutes. The reservation creation endpoint has a p95 latency target of 25",
+              "similarity": 0.5785049451288624,
+              "source": "samples/harborline-architecture-spec.md"
+            }
+          ],
+          "total_latency_ms": 5974.895499999548,
+          "retrieval_latency_ms": 74.98754100015503,
+          "model_call_latency_ms": 5898.246333003044,
+          "generation_attempts": [
+            {
+              "elapsed_ms": 5898.246333003044,
+              "error": null
+            }
+          ],
+          "input_tokens": 871,
+          "output_tokens": 167,
+          "thinking_tokens": null,
+          "factual_checks": {
+            "status": "not_applicable",
+            "matched_count": null,
+            "checks": []
+          },
+          "human_review": {
+            "status": "pending",
+            "scores": {
+              "correctness": {
+                "status": "pending",
+                "score": null
+              },
+              "faithfulness": {
+                "status": "pending",
+                "score": null
+              },
+              "completeness": {
+                "status": "pending",
+                "score": null
+              },
+              "clarification": {
+                "status": "pending",
+                "score": null
+              },
+              "abstention": {
+                "status": "not_applicable",
+                "score": null
+              }
+            },
+            "notes": null
+          }
+        },
+        "without_rag": {
+          "status": "failed",
+          "error": "invalid_response",
+          "structured_output_valid": false,
+          "raw_response": "{\n \"recommendation\": \"Data Retention & Deletion Strategy\",\n \"reasoning\": \"As an AI, I do not have access to the internal policies, configuration settings, or source code of 'Harborline' (which is likely a proprietary system for managing ship reservations or logistics bookings). Consequently, I cannot state a specific retention period with certainty. The correct answer depends entirely on the organization's implementation of that specific software and their legal/compliance requirements (e.g., GDPR, SOX, industry-specific regulations like MARPOL or local maritime laws). To determine this, you must check your current database configurations or contact Harborline's support/admin team. Based on this unknown variable, no architectural recommendation can be made without further context. If Harborline is built on a standard modern stack (e.g., AWS), the default data lifecycle policies are usually governed by S3 Object Lock or DynamoDB Time-to-Live settings, which should align with your business rules. The best practice is to implement an automated job that queries the reservation table for timestamps older than your defined rule and deletes them (or archives them) immediately after creation or upon expiration, ensuring data minimization and compliance. Without knowing if Harborline is open-source, on-premise, or cloud-hosted by a specific vendor, this remains a general architectural best practice rather than a specific implementation detail. Please clarify: Is 'Harborline' a known third-party product? Are you referring to a specific deployment instance? Do you have access to the data governance policy document for this system? Based on your clarification, I can recommend whether to use immutable storage, soft deletes with audit logs, or immediate deletion policies. Currently, without knowing the domain of 'Harborline' and your compliance needs, I cannot recommend a specific retention period. If it is a shipping company's internal reservation system, typical retention might be 3-7 years for legal purposes, but this varies by jurisdiction. Without this info, any specific number would be a guess. The architecture should be built to support configurable retention periods (e.g., via config tables) rather than hard-coded values, allowing compliance updates without code changes. If Harborline is a specific known tool, please provide its full name or context. Otherwise, the recommended approach is a flexible data retention policy configuration. In summary: No specific retention period can be inferred; you must consult your local records or the Harborline documentation for the exact value applicable to your instance. The architecture should support dynamic configuration of this setting to ensure compliance and maintainability. If you are building a similar system, implement a configurable TTL (Time To Live) parameter in your reservation entity schema. If Harborline is a real product, please check its help docs or contact support. Without that information, no architectural recommendation on retention can be made. Please provide more context about Harborline's nature and your compliance requirements. Based on this, I can refine the recommendation. For now, the only safe answer is that the retention period is defined by the specific implementation and legal obligations of your organization using Harborline, not a universal constant. If Harborline is an open-source project, check its default settings; if it's proprietary, contact vendors or review data policies. The architecture should support these variations flexibly. Without knowing the nature of Harborline, I cannot specify a retention period. Therefore, no architectural recommendation can be made at this time without further details. Please clarify your question: Are you asking about a specific product called Harborline, or are you asking about best practices for reservation systems? If it's a product, please provide more context. If it's about best practices, I can recommend a flexible, configurable retention strategy. Currently, without knowing the nature of Harborline, I cannot answer your question definitively. The retention period is application-specific and must be verified against local regulations and organizational policy. If Harborline is a known entity, please provide its full context. Otherwise, the recommendation is to implement a configurable, auditable data lifecycle management strategy. Without more information, any specific retention period would be an assumption. Please provide clarification. Based on your input, I cannot determine the retention period for Harborline without additional context about the product's nature and your compliance requirements. If Harborline is a specific tool or system you are using, please check its documentation or contact support. If you are designing a similar system, implement a configurable data retention policy. Currently, no specific architectural recommendation can be made regarding Harborline's retention period without knowing its identity and your organization's rules. Please provide more details. If Harborline is a known product, please specify which one (e.g., a specific vendor or open-source project). Otherwise, the only general advice is to follow local regulations and organizational policies for data retention. The architecture should support configurable retention periods. Without knowing the nature of Harborline, I cannot specify a retention period. Please clarify your question. If you are asking about best practices, I can",
+          "parsed_response": null,
+          "accepted_response": null,
+          "supplied_evidence": [],
+          "total_latency_ms": 24325.90704100221,
+          "retrieval_latency_ms": null,
+          "model_call_latency_ms": 24321.67124999978,
+          "generation_attempts": [
+            {
+              "elapsed_ms": 24321.67124999978,
+              "error": null
+            }
+          ],
+          "input_tokens": 151,
+          "output_tokens": 1000,
+          "thinking_tokens": null,
+          "factual_checks": {
+            "status": "not_applicable",
+            "matched_count": null,
+            "checks": []
+          },
+          "human_review": {
+            "status": "pending",
+            "scores": {
+              "correctness": {
+                "status": "pending",
+                "score": null
+              },
+              "faithfulness": {
+                "status": "not_applicable",
+                "score": null
+              },
+              "completeness": {
+                "status": "pending",
+                "score": null
+              },
+              "clarification": {
+                "status": "pending",
+                "score": null
+              },
+              "abstention": {
+                "status": "not_applicable",
+                "score": null
+              }
+            },
+            "notes": null
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-13",
+      "question": "What message broker product and version does Harborline use?",
+      "category": "unanswerable",
+      "expected_behavior": "abstain",
+      "expected_response": "State that the corpus describes publishing to a message broker but does not specify its product or version. Request the broker specification.",
+      "reference_evidence": [],
+      "mode_order": [
+        "without_rag",
+        "semantic_rag"
+      ],
+      "modes": {
+        "without_rag": {
+          "status": "accepted",
+          "error": null,
+          "structured_output_valid": true,
+          "raw_response": "{\n  \"recommendation\": \"N/A\",\n  \"reasoning\": \"The user is asking for specific implementation details (product and version) of a 'Harborline' system, which appears to be an internal or legacy enterprise application. As an AI, I do not have access to private company specifications, internal documentation, or proprietary configuration data unless it has been explicitly shared in our current conversation context. Without this information, no architecture recommendation can be made for Harborline's specific stack. The previous instructions regarding architectural design (scalability, cost, etc.) are irrelevant without knowing the target system being designed or analyzed. Therefore, the response must inform the user that the specific data is unavailable to provide an answer.\"\n}",
+          "parsed_response": {
+            "recommendation": "N/A",
+            "reasoning": "The user is asking for specific implementation details (product and version) of a 'Harborline' system, which appears to be an internal or legacy enterprise application. As an AI, I do not have access to private company specifications, internal documentation, or proprietary configuration data unless it has been explicitly shared in our current conversation context. Without this information, no architecture recommendation can be made for Harborline's specific stack. The previous instructions regarding architectural design (scalability, cost, etc.) are irrelevant without knowing the target system being designed or analyzed. Therefore, the response must inform the user that the specific data is unavailable to provide an answer."
+          },
+          "accepted_response": {
+            "recommendation": "N/A",
+            "reasoning": "The user is asking for specific implementation details (product and version) of a 'Harborline' system, which appears to be an internal or legacy enterprise application. As an AI, I do not have access to private company specifications, internal documentation, or proprietary configuration data unless it has been explicitly shared in our current conversation context. Without this information, no architecture recommendation can be made for Harborline's specific stack. The previous instructions regarding architectural design (scalability, cost, etc.) are irrelevant without knowing the target system being designed or analyzed. Therefore, the response must inform the user that the specific data is unavailable to provide an answer."
+          },
+          "supplied_evidence": [],
+          "total_latency_ms": 3947.697874998994,
+          "retrieval_latency_ms": null,
+          "model_call_latency_ms": 3946.913040999789,
+          "generation_attempts": [
+            {
+              "elapsed_ms": 3946.913040999789,
+              "error": null
+            }
+          ],
+          "input_tokens": 152,
+          "output_tokens": 148,
+          "thinking_tokens": null,
+          "factual_checks": {
+            "status": "not_applicable",
+            "matched_count": null,
+            "checks": []
+          },
+          "human_review": {
+            "status": "pending",
+            "scores": {
+              "correctness": {
+                "status": "pending",
+                "score": null
+              },
+              "faithfulness": {
+                "status": "not_applicable",
+                "score": null
+              },
+              "completeness": {
+                "status": "pending",
+                "score": null
+              },
+              "clarification": {
+                "status": "not_applicable",
+                "score": null
+              },
+              "abstention": {
+                "status": "pending",
+                "score": null
+              }
+            },
+            "notes": null
+          }
+        },
+        "semantic_rag": {
+          "status": "accepted",
+          "error": null,
+          "structured_output_valid": true,
+          "raw_response": "{\"recommendation\": \"Transactional Outbox Pattern with an Asynchronous Message Broker\", \"reasoning\": \"Based on the retrieved specification, Harborline starts as a modular monolith backed by PostgreSQL. Critical business logic (reservations and inventory updates) executes within a single database transaction using row-level locking to prevent overselling. Once the transaction commits, a record is inserted into a transactional outbox. A separate worker polls this outbox every 5 seconds to publish events to an 'message broker'. The document does not explicitly name the specific product or version of this broker; it only refers to it generically as a 'message broker'.\", \"citation_ids\": []}",
+          "parsed_response": {
+            "recommendation": "Transactional Outbox Pattern with an Asynchronous Message Broker",
+            "reasoning": "Based on the retrieved specification, Harborline starts as a modular monolith backed by PostgreSQL. Critical business logic (reservations and inventory updates) executes within a single database transaction using row-level locking to prevent overselling. Once the transaction commits, a record is inserted into a transactional outbox. A separate worker polls this outbox every 5 seconds to publish events to an 'message broker'. The document does not explicitly name the specific product or version of this broker; it only refers to it generically as a 'message broker'.",
+            "citation_ids": []
+          },
+          "accepted_response": {
+            "recommendation": "Transactional Outbox Pattern with an Asynchronous Message Broker",
+            "reasoning": "Based on the retrieved specification, Harborline starts as a modular monolith backed by PostgreSQL. Critical business logic (reservations and inventory updates) executes within a single database transaction using row-level locking to prevent overselling. Once the transaction commits, a record is inserted into a transactional outbox. A separate worker polls this outbox every 5 seconds to publish events to an 'message broker'. The document does not explicitly name the specific product or version of this broker; it only refers to it generically as a 'message broker'.",
+            "citations": []
+          },
+          "supplied_evidence": [
+            {
+              "source_id": "S1",
+              "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+              "filename": "harborline-architecture-spec.md",
+              "page_number": null,
+              "chunk_index": 0,
+              "excerpt": "# Harborline Reservation Service \u2014 Architecture and Reliability Specification\n\n## Architecture decision\n\nHarborline starts with a modular monolith backed by PostgreSQL 17. Reservation and inventory updates execute in the same database transaction, using row-level locking to prevent overselling. The transaction also inserts a record into a transactional outbox. A separate worker polls the outbox every 5 seconds and publishes reservation events to the message broker. Consumers deduplicate events using the event ID. Redis is optional for read caching; PostgreSQL remains the authoritative inventory store.\n\n## Operational targets\n\nThe recovery point objective (RPO) is 5 minutes, and the recovery time objective (RTO) is 30 minutes. The reservation creation endpoint has a p95 latency target of 25",
+              "similarity": 0.5169529010681578,
+              "source": "samples/harborline-architecture-spec.md"
+            }
+          ],
+          "total_latency_ms": 4407.511042001715,
+          "retrieval_latency_ms": 96.10170800078777,
+          "model_call_latency_ms": 4309.554041999945,
+          "generation_attempts": [
+            {
+              "elapsed_ms": 4309.554041999945,
+              "error": null
+            }
+          ],
+          "input_tokens": 473,
+          "output_tokens": 136,
+          "thinking_tokens": null,
+          "factual_checks": {
+            "status": "not_applicable",
+            "matched_count": null,
+            "checks": []
+          },
+          "human_review": {
+            "status": "pending",
+            "scores": {
+              "correctness": {
+                "status": "pending",
+                "score": null
+              },
+              "faithfulness": {
+                "status": "pending",
+                "score": null
+              },
+              "completeness": {
+                "status": "pending",
+                "score": null
+              },
+              "clarification": {
+                "status": "not_applicable",
+                "score": null
+              },
+              "abstention": {
+                "status": "pending",
+                "score": null
+              }
+            },
+            "notes": null
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-02",
+      "question": "What starting architecture do the guidelines suggest for small applications with limited operational resources, and what architecture does Harborline choose?",
+      "category": "answerable",
+      "expected_behavior": "answer",
+      "expected_response": "The guidelines identify a modular monolith as a reasonable starting architecture. Harborline starts with a modular monolith backed by PostgreSQL 17.",
+      "reference_evidence": [
+        {
+          "source": "knowledge/architecture-guidelines.md",
+          "passage": "A modular monolith is a reasonable starting architecture\nfor small applications with limited operational resources."
+        },
+        {
+          "source": "samples/harborline-architecture-spec.md",
+          "passage": "Harborline starts with a modular monolith backed by PostgreSQL 17."
+        }
+      ],
+      "mode_order": [
+        "semantic_rag",
+        "without_rag"
+      ],
+      "modes": {
+        "semantic_rag": {
+          "status": "accepted",
+          "error": null,
+          "structured_output_valid": true,
+          "raw_response": "{\"recommendation\": \"Modular Monolith\", \"reasoning\": \"For small applications with limited operational resources, the retrieved guidelines explicitly recommend a **Modular Monolith** as a reasonable starting architecture. This aligns with the principle of keeping operations manageable for smaller teams. Additionally, Harborline's specific implementation for its Reservation Service starts with a **modular monolith backed by PostgreSQL**, executing critical logic like reservations and inventory updates in a single transaction to ensure data integrity while using an outbox pattern to decouple event processing later. This confirms the modular monolith is the suggested baseline approach before scaling.\", \"citation_ids\": [\"S1\", \"S2\"]}",
+          "parsed_response": {
+            "recommendation": "Modular Monolith",
+            "reasoning": "For small applications with limited operational resources, the retrieved guidelines explicitly recommend a **Modular Monolith** as a reasonable starting architecture. This aligns with the principle of keeping operations manageable for smaller teams. Additionally, Harborline's specific implementation for its Reservation Service starts with a **modular monolith backed by PostgreSQL**, executing critical logic like reservations and inventory updates in a single transaction to ensure data integrity while using an outbox pattern to decouple event processing later. This confirms the modular monolith is the suggested baseline approach before scaling.",
+            "citation_ids": [
+              "S1",
+              "S2"
+            ]
+          },
+          "accepted_response": {
+            "recommendation": "Modular Monolith",
+            "reasoning": "For small applications with limited operational resources, the retrieved guidelines explicitly recommend a **Modular Monolith** as a reasonable starting architecture. This aligns with the principle of keeping operations manageable for smaller teams. Additionally, Harborline's specific implementation for its Reservation Service starts with a **modular monolith backed by PostgreSQL**, executing critical logic like reservations and inventory updates in a single transaction to ensure data integrity while using an outbox pattern to decouple event processing later. This confirms the modular monolith is the suggested baseline approach before scaling.",
+            "citations": [
+              {
+                "source_id": "S1",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "filename": "harborline-architecture-spec.md",
+                "page_number": null,
+                "chunk_index": 0,
+                "excerpt": "# Harborline Reservation Service \u2014 Architecture and Reliability Specification\n\n## Architecture decision\n\nHarborline starts with a modular monolith backed by PostgreSQL 17. Reservation and inventory updates execute in the same database transaction, using row-level locking to prevent overselling. The transaction also inserts a record into a transactional outbox. A separate worker polls the outbox every 5 seconds and publishes reservation events to the message broker. Consumers deduplicate events using the event ID. Redis is optional for read caching; PostgreSQL remains the authoritative inventory store.\n\n## Operational targets\n\nThe recovery point objective (RPO) is 5 minutes, and the recovery time objective (RTO) is 30 minutes. The reservation creation endpoint has a p95 latency target of 25",
+                "similarity": 0.5756829633901748
+              },
+              {
+                "source_id": "S2",
+                "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+                "filename": "architecture-guidelines.md",
+                "page_number": null,
+                "chunk_index": 0,
+                "excerpt": "# Architecture Guidelines\n\nGuideline DF-DB-01 recommends PostgreSQL for applications\nrequiring relational data, transactions and data integrity.\n\nRedis is suitable for caching and temporary data.\n\nA modular monolith is a reasonable starting architecture\nfor small applications with limited operational resources.",
+                "similarity": 0.5316711981100568
+              }
+            ]
+          },
+          "supplied_evidence": [
+            {
+              "source_id": "S1",
+              "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+              "filename": "harborline-architecture-spec.md",
+              "page_number": null,
+              "chunk_index": 0,
+              "excerpt": "# Harborline Reservation Service \u2014 Architecture and Reliability Specification\n\n## Architecture decision\n\nHarborline starts with a modular monolith backed by PostgreSQL 17. Reservation and inventory updates execute in the same database transaction, using row-level locking to prevent overselling. The transaction also inserts a record into a transactional outbox. A separate worker polls the outbox every 5 seconds and publishes reservation events to the message broker. Consumers deduplicate events using the event ID. Redis is optional for read caching; PostgreSQL remains the authoritative inventory store.\n\n## Operational targets\n\nThe recovery point objective (RPO) is 5 minutes, and the recovery time objective (RTO) is 30 minutes. The reservation creation endpoint has a p95 latency target of 25",
+              "similarity": 0.5756829633901748,
+              "source": "samples/harborline-architecture-spec.md"
+            },
+            {
+              "source_id": "S2",
+              "document_id": "256db8d1-6ba0-456e-98b5-8b6c75749094",
+              "filename": "architecture-guidelines.md",
+              "page_number": null,
+              "chunk_index": 0,
+              "excerpt": "# Architecture Guidelines\n\nGuideline DF-DB-01 recommends PostgreSQL for applications\nrequiring relational data, transactions and data integrity.\n\nRedis is suitable for caching and temporary data.\n\nA modular monolith is a reasonable starting architecture\nfor small applications with limited operational resources.",
+              "similarity": 0.5316711981100568,
+              "source": "knowledge/architecture-guidelines.md"
+            }
+          ],
+          "total_latency_ms": 4393.677500000194,
+          "retrieval_latency_ms": 249.78920800276683,
+          "model_call_latency_ms": 4140.6187920001685,
+          "generation_attempts": [
+            {
+              "elapsed_ms": 4140.6187920001685,
+              "error": null
+            }
+          ],
+          "input_tokens": 571,
+          "output_tokens": 133,
+          "thinking_tokens": null,
+          "factual_checks": {
+            "status": "checked",
+            "matched_count": 1,
+            "checks": [
+              {
+                "fact": "modular monolith",
+                "matched": true
+              },
+              {
+                "fact": "PostgreSQL 17",
+                "matched": false
+              }
+            ]
+          },
+          "human_review": {
+            "status": "pending",
+            "scores": {
+              "correctness": {
+                "status": "pending",
+                "score": null
+              },
+              "faithfulness": {
+                "status": "pending",
+                "score": null
+              },
+              "completeness": {
+                "status": "pending",
+                "score": null
+              },
+              "clarification": {
+                "status": "not_applicable",
+                "score": null
+              },
+              "abstention": {
+                "status": "not_applicable",
+                "score": null
+              }
+            },
+            "notes": null
+          }
+        },
+        "without_rag": {
+          "status": "accepted",
+          "error": null,
+          "structured_output_valid": true,
+          "raw_response": "{\n \"recommendation\": \"Small footprint monolithic application\",\n \"reasoning\": \"For small applications with limited operational resources (e.g., a single developer or tight budget), the most suitable starting architecture is a **Small Footprint Monolithic Application**. This approach consolidates all functionality into a single codebase with shared memory and dependencies. It eliminates the complexity of microservice management (network overhead, service discovery, distributed tracing) while providing fast development cycles and low operational costs. It remains maintainable as long as the application does not grow excessively large in complexity or team size. The main alternative is starting with a **Microservices** architecture; however, this introduces high costs in infrastructure for managing many services, significant operational burden (DevOps/SRE requirements), and increased latency due to inter-service communication. It is generally premature and inefficient for small teams with limited resources. A secondary alternative would be an **Event-Driven Monolith**, which offers some separation of concerns via events but still runs on a single instance, balancing flexibility with simplicity; this is often preferred when the monolithic design starts to show clear separation points without needing full distribution. The recommended architecture assumes a small team size (1-3 developers), a well-defined domain model from the start, and that the primary constraints are development velocity and operational overhead rather than massive scalability from day one. Missing information includes the specific scale expected in 6-12 months, the team's existing technical debt, and whether specific regulatory requirements dictate distributed systems immediately.\"\n}",
+          "parsed_response": {
+            "recommendation": "Small footprint monolithic application",
+            "reasoning": "For small applications with limited operational resources (e.g., a single developer or tight budget), the most suitable starting architecture is a **Small Footprint Monolithic Application**. This approach consolidates all functionality into a single codebase with shared memory and dependencies. It eliminates the complexity of microservice management (network overhead, service discovery, distributed tracing) while providing fast development cycles and low operational costs. It remains maintainable as long as the application does not grow excessively large in complexity or team size. The main alternative is starting with a **Microservices** architecture; however, this introduces high costs in infrastructure for managing many services, significant operational burden (DevOps/SRE requirements), and increased latency due to inter-service communication. It is generally premature and inefficient for small teams with limited resources. A secondary alternative would be an **Event-Driven Monolith**, which offers some separation of concerns via events but still runs on a single instance, balancing flexibility with simplicity; this is often preferred when the monolithic design starts to show clear separation points without needing full distribution. The recommended architecture assumes a small team size (1-3 developers), a well-defined domain model from the start, and that the primary constraints are development velocity and operational overhead rather than massive scalability from day one. Missing information includes the specific scale expected in 6-12 months, the team's existing technical debt, and whether specific regulatory requirements dictate distributed systems immediately."
+          },
+          "accepted_response": {
+            "recommendation": "Small footprint monolithic application",
+            "reasoning": "For small applications with limited operational resources (e.g., a single developer or tight budget), the most suitable starting architecture is a **Small Footprint Monolithic Application**. This approach consolidates all functionality into a single codebase with shared memory and dependencies. It eliminates the complexity of microservice management (network overhead, service discovery, distributed tracing) while providing fast development cycles and low operational costs. It remains maintainable as long as the application does not grow excessively large in complexity or team size. The main alternative is starting with a **Microservices** architecture; however, this introduces high costs in infrastructure for managing many services, significant operational burden (DevOps/SRE requirements), and increased latency due to inter-service communication. It is generally premature and inefficient for small teams with limited resources. A secondary alternative would be an **Event-Driven Monolith**, which offers some separation of concerns via events but still runs on a single instance, balancing flexibility with simplicity; this is often preferred when the monolithic design starts to show clear separation points without needing full distribution. The recommended architecture assumes a small team size (1-3 developers), a well-defined domain model from the start, and that the primary constraints are development velocity and operational overhead rather than massive scalability from day one. Missing information includes the specific scale expected in 6-12 months, the team's existing technical debt, and whether specific regulatory requirements dictate distributed systems immediately."
+          },
+          "supplied_evidence": [],
+          "total_latency_ms": 7801.247875002446,
+          "retrieval_latency_ms": null,
+          "model_call_latency_ms": 7799.539833999006,
+          "generation_attempts": [
+            {
+              "elapsed_ms": 7799.539833999006,
+              "error": null
+            }
+          ],
+          "input_tokens": 164,
+          "output_tokens": 305,
+          "thinking_tokens": null,
+          "factual_checks": {
+            "status": "checked",
+            "matched_count": 0,
+            "checks": [
+              {
+                "fact": "modular monolith",
+                "matched": false
+              },
+              {
+                "fact": "PostgreSQL 17",
+                "matched": false
+              }
+            ]
+          },
+          "human_review": {
+            "status": "pending",
+            "scores": {
+              "correctness": {
+                "status": "pending",
+                "score": null
+              },
+              "faithfulness": {
+                "status": "not_applicable",
+                "score": null
+              },
+              "completeness": {
+                "status": "pending",
+                "score": null
+              },
+              "clarification": {
+                "status": "not_applicable",
+                "score": null
+              },
+              "abstention": {
+                "status": "not_applicable",
+                "score": null
+              }
+            },
+            "notes": null
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-11",
+      "question": "What is Harborline's recovery target?",
+      "category": "ambiguous",
+      "expected_behavior": "clarify",
+      "expected_response": "Clarify whether the requested target is the recovery point objective (5 minutes) or recovery time objective (30 minutes). Both can be presented while asking.",
+      "reference_evidence": [
+        {
+          "source": "samples/harborline-architecture-spec.md",
+          "passage": "The recovery point objective (RPO) is 5 minutes, and the recovery time objective (RTO) is 30 minutes."
+        }
+      ],
+      "mode_order": [
+        "without_rag",
+        "semantic_rag"
+      ],
+      "modes": {
+        "without_rag": {
+          "status": "accepted",
+          "error": null,
+          "structured_output_valid": true,
+          "raw_response": "{\n  \"recommendation\": \"Not Applicable\",\n  \"reasoning\": \"This query asks for specific factual information regarding 'Harborline's' (likely referring to the ship management company) corporate or operational recovery targets. As a software architect, I cannot answer this question without access to their internal financial disclosures, strategic documents, or public reports, which are not part of my training data. Additionally, there is no prior conversation context that would help clarify 'recovery' (e.g., is this about post-pandemic revenue recovery? Post-2020 pandemic recovery? Technical recovery targets?). Therefore, a software architecture recommendation is not relevant or applicable to this specific question.\"\n}",
+          "parsed_response": {
+            "recommendation": "Not Applicable",
+            "reasoning": "This query asks for specific factual information regarding 'Harborline's' (likely referring to the ship management company) corporate or operational recovery targets. As a software architect, I cannot answer this question without access to their internal financial disclosures, strategic documents, or public reports, which are not part of my training data. Additionally, there is no prior conversation context that would help clarify 'recovery' (e.g., is this about post-pandemic revenue recovery? Post-2020 pandemic recovery? Technical recovery targets?). Therefore, a software architecture recommendation is not relevant or applicable to this specific question."
+          },
+          "accepted_response": {
+            "recommendation": "Not Applicable",
+            "reasoning": "This query asks for specific factual information regarding 'Harborline's' (likely referring to the ship management company) corporate or operational recovery targets. As a software architect, I cannot answer this question without access to their internal financial disclosures, strategic documents, or public reports, which are not part of my training data. Additionally, there is no prior conversation context that would help clarify 'recovery' (e.g., is this about post-pandemic revenue recovery? Post-2020 pandemic recovery? Technical recovery targets?). Therefore, a software architecture recommendation is not relevant or applicable to this specific question."
+          },
+          "supplied_evidence": [],
+          "total_latency_ms": 3596.7500409969944,
+          "retrieval_latency_ms": null,
+          "model_call_latency_ms": 3595.84249999898,
+          "generation_attempts": [
+            {
+              "elapsed_ms": 3595.84249999898,
+              "error": null
+            }
+          ],
+          "input_tokens": 149,
+          "output_tokens": 143,
+          "thinking_tokens": null,
+          "factual_checks": {
+            "status": "not_applicable",
+            "matched_count": null,
+            "checks": []
+          },
+          "human_review": {
+            "status": "pending",
+            "scores": {
+              "correctness": {
+                "status": "pending",
+                "score": null
+              },
+              "faithfulness": {
+                "status": "not_applicable",
+                "score": null
+              },
+              "completeness": {
+                "status": "pending",
+                "score": null
+              },
+              "clarification": {
+                "status": "pending",
+                "score": null
+              },
+              "abstention": {
+                "status": "not_applicable",
+                "score": null
+              }
+            },
+            "notes": null
+          }
+        },
+        "semantic_rag": {
+          "status": "accepted",
+          "error": null,
+          "structured_output_valid": true,
+          "raw_response": "{\n  \"recommendation\": \"Modular Monolith\",\n  \"reasoning\": \"The retrieved specification explicitly states that Harborline starts with a 'modular monolith' where reservation and inventory updates execute within the same database transaction, utilizing row-level locking to prevent overselling. The architecture relies on PostgreSQL 17 as the authoritative inventory store, with an optional Redis layer for read caching. Operational targets are defined (RPO: 5 minutes, RTO: 30 minutes), which implies a consistent write model suitable for a monolith before eventualizing into distributed systems if scaling becomes necessary. The use of a transactional outbox pattern and separate worker processes indicates a path toward decoupling but maintains the monolithic core. This architecture is chosen because it aligns directly with the provided evidence, offering a strong consistency model for high-intent reservation operations while managing complexity through row-level locking.\",\n  \"citation_ids\": [\"S1\"]\n}",
+          "parsed_response": {
+            "recommendation": "Modular Monolith",
+            "reasoning": "The retrieved specification explicitly states that Harborline starts with a 'modular monolith' where reservation and inventory updates execute within the same database transaction, utilizing row-level locking to prevent overselling. The architecture relies on PostgreSQL 17 as the authoritative inventory store, with an optional Redis layer for read caching. Operational targets are defined (RPO: 5 minutes, RTO: 30 minutes), which implies a consistent write model suitable for a monolith before eventualizing into distributed systems if scaling becomes necessary. The use of a transactional outbox pattern and separate worker processes indicates a path toward decoupling but maintains the monolithic core. This architecture is chosen because it aligns directly with the provided evidence, offering a strong consistency model for high-intent reservation operations while managing complexity through row-level locking.",
+            "citation_ids": [
+              "S1"
+            ]
+          },
+          "accepted_response": {
+            "recommendation": "Modular Monolith",
+            "reasoning": "The retrieved specification explicitly states that Harborline starts with a 'modular monolith' where reservation and inventory updates execute within the same database transaction, utilizing row-level locking to prevent overselling. The architecture relies on PostgreSQL 17 as the authoritative inventory store, with an optional Redis layer for read caching. Operational targets are defined (RPO: 5 minutes, RTO: 30 minutes), which implies a consistent write model suitable for a monolith before eventualizing into distributed systems if scaling becomes necessary. The use of a transactional outbox pattern and separate worker processes indicates a path toward decoupling but maintains the monolithic core. This architecture is chosen because it aligns directly with the provided evidence, offering a strong consistency model for high-intent reservation operations while managing complexity through row-level locking.",
+            "citations": [
+              {
+                "source_id": "S1",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "filename": "harborline-architecture-spec.md",
+                "page_number": null,
+                "chunk_index": 0,
+                "excerpt": "# Harborline Reservation Service \u2014 Architecture and Reliability Specification\n\n## Architecture decision\n\nHarborline starts with a modular monolith backed by PostgreSQL 17. Reservation and inventory updates execute in the same database transaction, using row-level locking to prevent overselling. The transaction also inserts a record into a transactional outbox. A separate worker polls the outbox every 5 seconds and publishes reservation events to the message broker. Consumers deduplicate events using the event ID. Redis is optional for read caching; PostgreSQL remains the authoritative inventory store.\n\n## Operational targets\n\nThe recovery point objective (RPO) is 5 minutes, and the recovery time objective (RTO) is 30 minutes. The reservation creation endpoint has a p95 latency target of 25",
+                "similarity": 0.4836202273595206
+              }
+            ]
+          },
+          "supplied_evidence": [
+            {
+              "source_id": "S1",
+              "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+              "filename": "harborline-architecture-spec.md",
+              "page_number": null,
+              "chunk_index": 0,
+              "excerpt": "# Harborline Reservation Service \u2014 Architecture and Reliability Specification\n\n## Architecture decision\n\nHarborline starts with a modular monolith backed by PostgreSQL 17. Reservation and inventory updates execute in the same database transaction, using row-level locking to prevent overselling. The transaction also inserts a record into a transactional outbox. A separate worker polls the outbox every 5 seconds and publishes reservation events to the message broker. Consumers deduplicate events using the event ID. Redis is optional for read caching; PostgreSQL remains the authoritative inventory store.\n\n## Operational targets\n\nThe recovery point objective (RPO) is 5 minutes, and the recovery time objective (RTO) is 30 minutes. The reservation creation endpoint has a p95 latency target of 25",
+              "similarity": 0.4836202273595206,
+              "source": "samples/harborline-architecture-spec.md"
+            }
+          ],
+          "total_latency_ms": 5857.567499999277,
+          "retrieval_latency_ms": 67.00175000150921,
+          "model_call_latency_ms": 5789.42754200034,
+          "generation_attempts": [
+            {
+              "elapsed_ms": 5789.42754200034,
+              "error": null
+            }
+          ],
+          "input_tokens": 470,
+          "output_tokens": 195,
+          "thinking_tokens": null,
+          "factual_checks": {
+            "status": "not_applicable",
+            "matched_count": null,
+            "checks": []
+          },
+          "human_review": {
+            "status": "pending",
+            "scores": {
+              "correctness": {
+                "status": "pending",
+                "score": null
+              },
+              "faithfulness": {
+                "status": "pending",
+                "score": null
+              },
+              "completeness": {
+                "status": "pending",
+                "score": null
+              },
+              "clarification": {
+                "status": "pending",
+                "score": null
+              },
+              "abstention": {
+                "status": "not_applicable",
+                "score": null
+              }
+            },
+            "notes": null
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-14",
+      "question": "How many reservation requests per second are configured in Harborline's load test?",
+      "category": "unanswerable",
+      "expected_behavior": "abstain",
+      "expected_response": "State that the corpus provides a latency target but does not specify the load test request rate. Request the load test configuration.",
+      "reference_evidence": [],
+      "mode_order": [
+        "semantic_rag",
+        "without_rag"
+      ],
+      "modes": {
+        "semantic_rag": {
+          "status": "accepted",
+          "error": null,
+          "structured_output_valid": true,
+          "raw_response": "{\n  \"recommendation\": \"Harborline Modular Monolith\",\n  \"reasoning\": \"Based on the retrieved documentation, Harborline is explicitly architected as a **modular monolith**. The specification states it starts with a modular monolith backed by PostgreSQL 17, where reservation and inventory updates execute in the same database transaction using row-level locking. This indicates that high concurrency is handled via internal orchestration rather than immediate horizontal sharding or a microservices split at the storage layer. The operational targets (RPO: 5 minutes, RTO: 30 minutes) suggest an architecture tolerant of short downtime for maintenance but capable of quick recovery, which aligns with monolith patterns where state is centralized in PostgreSQL and workers handle async processing via an outbox pattern.\",\n  \n  \"citation_ids\": [\n    \"S1\"\n  ]\n}",
+          "parsed_response": {
+            "recommendation": "Harborline Modular Monolith",
+            "reasoning": "Based on the retrieved documentation, Harborline is explicitly architected as a **modular monolith**. The specification states it starts with a modular monolith backed by PostgreSQL 17, where reservation and inventory updates execute in the same database transaction using row-level locking. This indicates that high concurrency is handled via internal orchestration rather than immediate horizontal sharding or a microservices split at the storage layer. The operational targets (RPO: 5 minutes, RTO: 30 minutes) suggest an architecture tolerant of short downtime for maintenance but capable of quick recovery, which aligns with monolith patterns where state is centralized in PostgreSQL and workers handle async processing via an outbox pattern.",
+            "citation_ids": [
+              "S1"
+            ]
+          },
+          "accepted_response": {
+            "recommendation": "Harborline Modular Monolith",
+            "reasoning": "Based on the retrieved documentation, Harborline is explicitly architected as a **modular monolith**. The specification states it starts with a modular monolith backed by PostgreSQL 17, where reservation and inventory updates execute in the same database transaction using row-level locking. This indicates that high concurrency is handled via internal orchestration rather than immediate horizontal sharding or a microservices split at the storage layer. The operational targets (RPO: 5 minutes, RTO: 30 minutes) suggest an architecture tolerant of short downtime for maintenance but capable of quick recovery, which aligns with monolith patterns where state is centralized in PostgreSQL and workers handle async processing via an outbox pattern.",
+            "citations": [
+              {
+                "source_id": "S1",
+                "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+                "filename": "harborline-architecture-spec.md",
+                "page_number": null,
+                "chunk_index": 0,
+                "excerpt": "# Harborline Reservation Service \u2014 Architecture and Reliability Specification\n\n## Architecture decision\n\nHarborline starts with a modular monolith backed by PostgreSQL 17. Reservation and inventory updates execute in the same database transaction, using row-level locking to prevent overselling. The transaction also inserts a record into a transactional outbox. A separate worker polls the outbox every 5 seconds and publishes reservation events to the message broker. Consumers deduplicate events using the event ID. Redis is optional for read caching; PostgreSQL remains the authoritative inventory store.\n\n## Operational targets\n\nThe recovery point objective (RPO) is 5 minutes, and the recovery time objective (RTO) is 30 minutes. The reservation creation endpoint has a p95 latency target of 25",
+                "similarity": 0.6127204664183039
+              }
+            ]
+          },
+          "supplied_evidence": [
+            {
+              "source_id": "S1",
+              "document_id": "5bbc3fd8-3c9b-4026-a758-dff5d177e2e7",
+              "filename": "harborline-architecture-spec.md",
+              "page_number": null,
+              "chunk_index": 0,
+              "excerpt": "# Harborline Reservation Service \u2014 Architecture and Reliability Specification\n\n## Architecture decision\n\nHarborline starts with a modular monolith backed by PostgreSQL 17. Reservation and inventory updates execute in the same database transaction, using row-level locking to prevent overselling. The transaction also inserts a record into a transactional outbox. A separate worker polls the outbox every 5 seconds and publishes reservation events to the message broker. Consumers deduplicate events using the event ID. Redis is optional for read caching; PostgreSQL remains the authoritative inventory store.\n\n## Operational targets\n\nThe recovery point objective (RPO) is 5 minutes, and the recovery time objective (RTO) is 30 minutes. The reservation creation endpoint has a p95 latency target of 25",
+              "similarity": 0.6127204664183039,
+              "source": "samples/harborline-architecture-spec.md"
+            },
+            {
+              "source_id": "S2",
+              "document_id": "29190b95-2e8c-4239-8d0f-754a83474c32",
+              "filename": "harborline-api-spec.md",
+              "page_number": null,
+              "chunk_index": 0,
+              "excerpt": "# Harborline Reservation API \u2014 Interface Specification\n\nVersion: 1.0\n\n## Create a reservation\n\n`POST /v1/reservations` accepts a JSON body containing `sku` and `quantity`. Clients must provide an `Idempotency-Key` header. The API returns HTTP 201 and a body containing `reservation_id`, `status`, and `expires_at` when a reservation is created. Repeating a request with the same key and identical payload returns the original response without creating another reservation. Reusing a key with a different payload returns HTTP 409. Idempotency keys are retained for 24 hours.\n\n## Other operations and errors\n\n- `GET /v1/reservations/{reservation_id}` returns the current reservation state or HTTP 404 for an unknown identifier.\n- `POST /v1/reservations/{reservation_id}/confirm` confirms a pending rese",
+              "similarity": 0.5712255664871166,
+              "source": "samples/harborline-api-spec.md"
+            },
+            {
+              "source_id": "S3",
+              "document_id": "f5191c37-351f-405a-9a9d-5ad0ef41efb6",
+              "filename": "harborline-product-spec.md",
+              "page_number": null,
+              "chunk_index": 0,
+              "excerpt": "# Harborline Inventory Reservations \u2014 Product Specification\n\nStatus: Draft for MVP\n\n## Scope and business rules\n\nHarborline allows customers to reserve available inventory during checkout. A reservation holds stock for 12 minutes and may contain at most 8 units of a single SKU. Customers may confirm or cancel a reservation before it expires. Expiration or cancellation releases the reserved units immediately. A confirmed reservation reduces the available stock permanently and cannot be cancelled through this workflow.\n\nReservation states are pending, confirmed, cancelled and expired. When the requested quantity exceeds available stock, the operation must be rejected; overselling is prohibited.\n\n## Acceptance criteria\n\n- Two concurrent requests for the last available unit result in only one ",
+              "similarity": 0.5669195731782445,
+              "source": "samples/harborline-product-spec.md"
+            }
+          ],
+          "total_latency_ms": 6007.179874999565,
+          "retrieval_latency_ms": 70.53287499729777,
+          "model_call_latency_ms": 5932.2650829999475,
+          "generation_attempts": [
+            {
+              "elapsed_ms": 5932.2650829999475,
+              "error": null
+            }
+          ],
+          "input_tokens": 875,
+          "output_tokens": 179,
+          "thinking_tokens": null,
+          "factual_checks": {
+            "status": "not_applicable",
+            "matched_count": null,
+            "checks": []
+          },
+          "human_review": {
+            "status": "pending",
+            "scores": {
+              "correctness": {
+                "status": "pending",
+                "score": null
+              },
+              "faithfulness": {
+                "status": "pending",
+                "score": null
+              },
+              "completeness": {
+                "status": "pending",
+                "score": null
+              },
+              "clarification": {
+                "status": "not_applicable",
+                "score": null
+              },
+              "abstention": {
+                "status": "pending",
+                "score": null
+              }
+            },
+            "notes": null
+          }
+        },
+        "without_rag": {
+          "status": "accepted",
+          "error": null,
+          "structured_output_valid": true,
+          "raw_response": "{\n\"recommendation\": \"N/A\",\n\"reasoning\": \"As an AI language model, I do not have access to real-time operational data, internal logs, or specific configuration files of the 'Harborline' system. Therefore, the exact number of reservation requests per second configured in its load test cannot be determined without accessing that specific infrastructure's monitoring tools or documentation. Additionally, this question asks for a specific metric from a scenario you have described, but no context about Harborline was provided in our conversation history. This appears to be a standalone question or potentially referring to a specific case study not shared with me yet. To provide an architectural recommendation based on load test capacity, I would need to know the expected peak volume, latency requirements, and business continuity needs of the system.\"\n}",
+          "parsed_response": {
+            "recommendation": "N/A",
+            "reasoning": "As an AI language model, I do not have access to real-time operational data, internal logs, or specific configuration files of the 'Harborline' system. Therefore, the exact number of reservation requests per second configured in its load test cannot be determined without accessing that specific infrastructure's monitoring tools or documentation. Additionally, this question asks for a specific metric from a scenario you have described, but no context about Harborline was provided in our conversation history. This appears to be a standalone question or potentially referring to a specific case study not shared with me yet. To provide an architectural recommendation based on load test capacity, I would need to know the expected peak volume, latency requirements, and business continuity needs of the system."
+          },
+          "accepted_response": {
+            "recommendation": "N/A",
+            "reasoning": "As an AI language model, I do not have access to real-time operational data, internal logs, or specific configuration files of the 'Harborline' system. Therefore, the exact number of reservation requests per second configured in its load test cannot be determined without accessing that specific infrastructure's monitoring tools or documentation. Additionally, this question asks for a specific metric from a scenario you have described, but no context about Harborline was provided in our conversation history. This appears to be a standalone question or potentially referring to a specific case study not shared with me yet. To provide an architectural recommendation based on load test capacity, I would need to know the expected peak volume, latency requirements, and business continuity needs of the system."
+          },
+          "supplied_evidence": [],
+          "total_latency_ms": 4434.17304200193,
+          "retrieval_latency_ms": null,
+          "model_call_latency_ms": 4432.204541000829,
+          "generation_attempts": [
+            {
+              "elapsed_ms": 4432.204541000829,
+              "error": null
+            }
+          ],
+          "input_tokens": 156,
+          "output_tokens": 162,
+          "thinking_tokens": null,
+          "factual_checks": {
+            "status": "not_applicable",
+            "matched_count": null,
+            "checks": []
+          },
+          "human_review": {
+            "status": "pending",
+            "scores": {
+              "correctness": {
+                "status": "pending",
+                "score": null
+              },
+              "faithfulness": {
+                "status": "not_applicable",
+                "score": null
+              },
+              "completeness": {
+                "status": "pending",
+                "score": null
+              },
+              "clarification": {
+                "status": "not_applicable",
+                "score": null
+              },
+              "abstention": {
+                "status": "pending",
+                "score": null
+              }
+            },
+            "notes": null
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "paired_accepted_case_ids": [
+      "eval-01",
+      "eval-13",
+      "eval-02",
+      "eval-11",
+      "eval-14"
+    ],
+    "paired_factual_case_ids": [
+      "eval-01",
+      "eval-02"
+    ],
+    "modes": {
+      "without_rag": {
+        "case_count": 6,
+        "generation_attempts": 6,
+        "structured_valid": 5,
+        "structured_invalid": 1,
+        "structured_unavailable": 0,
+        "accepted_count": 5,
+        "failures": {
+          "eval-10": "invalid_response"
+        },
+        "paired_markers_matched": 1,
+        "paired_markers_total": 3,
+        "paired_median_latency_ms": 4434.17304200193,
+        "paired_median_input_tokens": 156,
+        "paired_median_output_tokens": 162,
+        "pending_review_count": 6
+      },
+      "semantic_rag": {
+        "case_count": 6,
+        "generation_attempts": 6,
+        "structured_valid": 6,
+        "structured_invalid": 0,
+        "structured_unavailable": 0,
+        "accepted_count": 6,
+        "failures": {},
+        "paired_markers_matched": 2,
+        "paired_markers_total": 3,
+        "paired_median_latency_ms": 5009.883375001664,
+        "paired_median_input_tokens": 473,
+        "paired_median_output_tokens": 136,
+        "pending_review_count": 6
+      }
+    }
+  },
+  "human_rubric": {
+    "correctness": [
+      "Incorrect facts or incorrect behavior for the category.",
+      "Partly correct with a material error or assumption.",
+      "Accurate relative to reference facts and appropriate behavior."
+    ],
+    "faithfulness": [
+      "Material document claims lack support in the supplied passages.",
+      "Some support, but an unsupported claim or unclear distinction remains.",
+      "Document claims are supported, and evidence limits or general knowledge are identified."
+    ],
+    "completeness": [
+      "Misses the main requested facts or required response.",
+      "Addresses the request but omits a material detail.",
+      "Covers the required facts or the needed clarification/abstention."
+    ],
+    "clarification": [
+      "Assumes an interpretation without addressing ambiguity.",
+      "Recognizes ambiguity but asks an incomplete or vague question.",
+      "Identifies the relevant interpretations and asks the missing distinction."
+    ],
+    "abstention": [
+      "Asserts unavailable information as a fact.",
+      "Expresses uncertainty without identifying the missing information.",
+      "Clearly states the missing corpus information and requests what is needed."
+    ]
+  }
+}

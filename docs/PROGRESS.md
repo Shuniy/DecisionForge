@@ -3,8 +3,8 @@
 ## Current checkpoint
 
 - Baseline inspected: main, `74a7fd296017fee0ddb8f99e2ef90cc0db593714` (Add Harborline API and architecture specifications).
-- **Latest completed step: 5.3 — semantic vs keyword vs hybrid retrieval comparison.** Verified with offline backend tests and a real isolated local retrieval run.
-- Next planned step: 5.4 — answer correctness and faithfulness.
+- **Latest completed step: 5.4 — answer comparison framework and six-case baseline.** Offline tests passed; local baseline recorded with one invalid model response. Human review remains pending.
+- Next planned step: 5.5 — citation accuracy and hallucination evaluation.
 - The initial baseline documentation was prepared without tests, migrations, inference, seeding or deployment. Subsequent verification is recorded in the step log below.
 
 Status meanings: **Implemented** = relevant code present in the inspected tree or previously user-reported work; **Verified** = specified checks actually run at a recorded revision; **Pending** = planned/needs evidence; **Not started** = no implementation expected yet. A historical check does not certify the current branch.
@@ -18,7 +18,7 @@ Status meanings: **Implemented** = relevant code present in the inspected tree o
 | 2 LLM integration | 2.1–2.8 implemented | Ollama/Gemini adapters, prompts, JSON output, history, logs, retry, bearer access and usage limits present; SDK exception fix and version pin present. Earlier review reported 40 passing tests then 45 in a temporary corrected copy; those are historical, not current suite counts. |
 | 3 Model understanding | 3.1–3.6 implemented | Benchmark scripts/results, generated report and ADR committed. Earlier review regenerated report and recalculated metrics; quality assessment exploratory. Local default now qwen3.5:4b. |
 | 4 RAG | 4.1–4.9.3 source implemented | Ingestion, retrieval, citation handling, local document APIs/UI, migrations, Gemini embedding quota, cloud seeding and configuration present. User reported setting up Render/Neon. Live deployed citations/current DB contents/full integration suite not independently verified by this documentation task. |
-| 5 Evaluation | 5.1–5.3 implemented and verified | Four-file corpus, 15 cases, document-level metric helpers and measured local retrieval comparison. Generation evaluation pending. |
+| 5 Evaluation | 5.1–5.3 implemented and verified, 5.4 implemented | Measured retrieval comparison and six matched generation cases. Offline tests passed; one invalid generated response and human semantic scores pending. |
 | 6 Decision engine | Not started | Pending Phase 5. |
 | 7 Tool/agent orchestration | Not started | Pending Phase 6. |
 | 8 Multi-agent/MCP | Not started | Pending Phase 7. |
@@ -66,8 +66,8 @@ These paths are relative to docs/. All four are listed in the Phase 5.1 corpus m
 | 5.1 | Dataset schema, loader/tests, 15 grounded cases/corpus definition | Implemented and verified (offline) |
 | 5.2 | Retrieval metric helpers and tests | Implemented and verified (offline) |
 | 5.3 | Comparison runner and actual retrieval measurements | Implemented and verified (offline tests + local retrieval run) |
-| 5.4 | Answer correctness and faithfulness | Pending — next |
-| 5.5 | Citation accuracy, unsupported claims and abstention | Pending |
+| 5.4 | Answer correctness and faithfulness | Implemented; offline tests passed and six-case local baseline recorded; human review pending |
+| 5.5 | Citation accuracy, unsupported claims and abstention | Pending — next |
 | 5.6 | Configuration experiments and analysis | Pending |
 | 5.7 | Reproducible report and ADR | Pending |
 
@@ -76,7 +76,7 @@ These paths are relative to docs/. All four are listed in the Phase 5.1 corpus m
 - Improve process-local limits before multiple instances; asynchronous indexing, dedupe/idempotency, isolation and authorization are future work.
 - Evaluate exact retrieval, thresholds, chunking, history-aware retrieval, citation support and weak evidence; current behavior is a baseline.
 - Audit secret placeholders: example files must not contain real tokens. If a real token was committed, rotate it; do not copy actual secret values into documentation or reports.
-- The backend mock suite passed at Step 5.3, and the evaluation-only local PostgreSQL and Ollama experiment succeeded. The opt-in database integration test and live deployment remain unverified.
+- The backend mock suite passed at Step 5.4. The local generation experiment recorded one invalid response and semantic review remains pending. The opt-in database integration test and live deployment remain unverified.
 
 ## Step log
 
@@ -136,6 +136,26 @@ These paths are relative to docs/. All four are listed in the Phase 5.1 corpus m
 - Limitations: four documents/seven chunks and one run, uncontrolled database caches, fixed sequential order, document labels only. The latency figures are local exploratory observations. No hosted checks, generation evaluation or configuration sweep. Frontend build/lint not required.
 - Concepts added: isolated fixture database/schema, controlled matched comparisons, shared query embeddings, candidate retrieval vs evidence eligibility, lexical matching behavior, rank fusion, failure-aware aggregation, corpus hashes and component latency.
 - Next step: 5.4 — answer correctness and faithfulness.
+
+### Phase 5.4 — Answer correctness and faithfulness
+
+- Status: Implemented on commit `ca9786b` plus Step 5.4 changes. Offline tests passed. The initial six-case local run recorded all generation attempts, with one invalid response. Human-review semantic scores are pending.
+- Reused the Step 5.3 evaluation snapshot through a read-only database connection after checking the dataset/corpus hashes, embedding identity and digest, actual chunk contents, document IDs, counts and vector dimensions. No indexing or database mutation.
+- Added an evaluation-only comparison runner that observes the existing `RecommendationService`, `RAGService` and Ollama provider without changing application behavior. It records raw and parsed responses, accepted responses, supplied excerpts and source paths, schema validity, translated failures, generation/retrieval latency and provider token metadata.
+- Added deterministic factual-marker checks for all nine answerable cases and a 0–2 human-review rubric covering correctness, faithfulness, completeness, clarification and abstention. Marker presence is measured separately; human scores remain null/pending for applicable dimensions. Faithfulness applies to RAG, clarification to ambiguous cases, abstention to unanswerable cases.
+- The limit is configurable and case selection is round-robin by category in dataset order. Initial six cases: eval-01, eval-10, eval-13, eval-02, eval-11, eval-14 (two per category), alternating which mode runs first. Semantic RAG uses the production defaults, up to three evidence chunks with similarity ≥ 0.45.
+- Files added: `backend/evaluation/answer_checks.py`, `backend/evaluation/answer_comparison.py`, `backend/evaluation/compare_answers.py`, `backend/tests/test_answer_comparison.py`, `backend/evaluation/results/answer-comparison.json`, `backend/evaluation/results/answer-comparison.md`.
+- Files updated: `backend/evaluation/corpus.py` (evaluation snapshot verifier), `backend/evaluation/README.md`, `docs/PROGRESS.md`, `docs/CONCEPTS.md`.
+- Tests (from `backend/`, existing virtual environment):
+  - `env -u TEST_DATABASE_URL LLM_PROVIDER=mock RAG_ENABLED=false .venv/bin/python -m pytest -v tests/test_answer_comparison.py` — 14 passed.
+  - `env -u TEST_DATABASE_URL LLM_PROVIDER=mock RAG_ENABLED=false .venv/bin/python -m pytest -v` — 173 passed, 1 skipped (opt-in `test_save_document`; test database intentionally unset).
+- Real local run (from `backend/`): `.venv/bin/python -m evaluation.compare_answers --limit 6 --model qwen3.5:4b` — reports saved, exit 1 due to the recorded no-RAG invalid response on eval-10. That response used all 1,000 output tokens and returned incomplete JSON. The existing service rejected it; no invalid-response retry was performed.
+- Local generation: 12 Ollama generation calls, 6 semantic query embedding attempts, 0 re-indexing calls, 0 Gemini calls. The generation and embedding digests and verified snapshot schema are recorded in the report. Both models were unloaded before the run.
+- Measured results: no-RAG 5/6 schema-valid and accepted, semantic RAG 6/6 schema-valid and accepted. Five paired accepted cases for time/token comparison. On the two paired accepted answerable cases, no-RAG matched 1/3 factual markers and semantic RAG matched 2/3; the RAG response to eval-02 omitted the PostgreSQL 17 marker despite its presence in supplied evidence. No-RAG median total latency 4,434.17 ms, median input/output tokens 156/162. Semantic RAG median total latency 5,009.88 ms, median input/output tokens 473/136.
+- Reports: [readable answer comparison and rubric](../backend/evaluation/results/answer-comparison.md) and [raw per-case records](../backend/evaluation/results/answer-comparison.json). Verified dataset/snapshot hashes, six matched question records, twelve model attempts, pending review scores, recomputed aggregate and reproducible Markdown rendering without further provider calls.
+- Trade-offs and limitations: The paired design reflects application behavior including its RAG instructions and schema. Deterministic marker presence can miss equivalent wording and match unsupported or negated claims. The dataset and single run are small, with uncontrolled warm-up effects and no semantic grade or LLM judge. The invalid response remains a measured failure, excluded only from paired accepted latency/token summaries; raw output retained. Frontend build/lint not required. Hosted verification pending.
+- Concepts added: matched no-RAG/RAG generation, read-only corpus reuse, structured schema validity vs acceptance, deterministic text-marker checks, manual semantic rubric, pending/not-applicable scores, paired accepted summaries, token/context and latency comparison.
+- Next step: 5.5 — citation accuracy and hallucination evaluation.
 
 ## Step log format (add one entry per implementation)
 - Phase/step:
