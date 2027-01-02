@@ -4,8 +4,8 @@
 
 - Baseline inspected: main, `74a7fd296017fee0ddb8f99e2ef90cc0db593714` (Add Harborline API and architecture specifications).
 - **Phase 5 complete through Step 5.7 — [consolidated RAG evaluation report](rag-evaluation.md) and [proposed retrieval ADR](adr/002-retrieval-strategy.md).** Saved artifacts verified offline, and evaluation/backend tests passed. Human semantic review, independent evaluation and hosted validation remain pending.
-- **Phase 6.1 — decision request schemas implemented and verified offline.**
-- Next planned step: 6.2 — deterministic scoring and hard-constraint evaluation.
+- **Phase 6.1–6.2 — decision request schemas and deterministic scoring implemented and verified offline.**
+- Next planned step: 6.3 — LLM requirement extraction and option descriptions with evidence and validation.
 - The initial baseline documentation was prepared without tests, migrations, inference, seeding or deployment. Subsequent verification is recorded in the step log below.
 
 Status meanings: **Implemented** = relevant code present in the inspected tree or previously user-reported work; **Verified** = specified checks actually run at a recorded revision; **Pending** = planned/needs evidence; **Not started** = no implementation expected yet. A historical check does not certify the current branch.
@@ -20,7 +20,7 @@ Status meanings: **Implemented** = relevant code present in the inspected tree o
 | 3 Model understanding | 3.1–3.6 implemented | Benchmark scripts/results, generated report and ADR committed. Earlier review regenerated report and recalculated metrics; quality assessment exploratory. Local default now qwen3.5:4b. |
 | 4 RAG | 4.1–4.9.3 source implemented | Ingestion, retrieval, citation handling, local document APIs/UI, migrations, Gemini embedding quota, cloud seeding and configuration present. User reported setting up Render/Neon. Live deployed citations/current DB contents/full integration suite not independently verified by this documentation task. |
 | 5 Evaluation | 5.1–5.7 complete and verified | Measured local retrieval, six matched generation cases, citation checks, 13-setting sweep, consolidated report and proposed ADR. One invalid generated response retained; human semantic review and independent evaluation pending. |
-| 6 Decision engine | 6.1 implemented and verified offline | Independent request schemas and validation; scoring (6.2) pending. |
+| 6 Decision engine | 6.1–6.2 implemented and verified offline | Independent request schemas, constraint evaluation, scoring, rank and exclusion details; integration (6.3) pending. |
 | 7 Tool/agent orchestration | Not started | Pending Phase 6. |
 | 8 Multi-agent/MCP | Not started | Pending Phase 7. |
 | 9 Async/reliability/security | Not started | Pending Phase 8. |
@@ -230,6 +230,25 @@ These paths are relative to docs/. All four are listed in the Phase 5.1 corpus m
 - Trade-offs and limitations — explicit nullable entries make data gaps visible and distinguish numeric zero from an unknown value. Numeric thresholds support quantitative hard constraints. Evidence references establish internal request consistency; assessing the source's authenticity and claim support requires further evidence and review. The schemas define inputs for later scoring and feasibility evaluation. Qualitative constraints and policy for handling unknowns during scoring remain future design work.
 - Concepts added — decision requirements, alternatives, criteria and units, optimisation directions, relative weights, hard constraints, explicit unknown values, cross-model referential integrity and evidence traceability.
 - Next step — 6.2, deterministic scoring, constraint evaluation and handling unknown values.
+
+### Phase 6.2 — Deterministic decision scoring
+
+- Implemented and verified offline on commit `629df58` plus Step 6.2 changes. Added the standalone `app.decision.scoring.score_decision(request: DecisionRequest) -> ScoringResult` function and typed result dataclasses. The function reuses the existing Pydantic request validation, including revalidation of edited request objects.
+- Feasibility and missing-data policy. Every hard constraint compares the original criterion value against its threshold using the declared operator (`<`, `<=`, `==`, `>=`, `>`). A known violation excludes the alternative as `infeasible`. An unknown constraint value or unknown positively weighted criterion excludes it as `insufficient_information` when there is no known violation. All applicable reasons are returned, including both types when present. Mandatory constraints apply even to zero-weight criteria.
+- An unconstrained zero-weight criterion may have an unknown value. Its raw and normalized values remain `None` and its contribution is zero because its weight is zero. Required values remain required even if a very small positive weight rounds to zero after normalization. Missing data is never imputed.
+- Normalization bounds are the minimum (`m`) and maximum (`M`) of known values from the alternatives eligible for ranking, after both constraint and missing-value checks. For `M > m`, the benefit score for a criterion with value `x` is `(x - m) / (M - m)` when maximizing and `(M - x) / (M - m)` when minimizing. Both map better values towards 1 and worse values towards 0. When `M == m`, the normalized value is 0.5 for every known observation, including when there is only one eligible alternative. A criterion with no known eligible observations has undefined bounds (`None`).
+- Normalized weights follow `w_i / sum(w)` using all declared criterion weights. A criterion contribution is the normalized value multiplied by its normalized weight. The sum gives a total score on the 0–1 scale. Scaling before summation and before subtracting opposite-sign extremes avoids overflow on finite inputs. Binary floating-point precision still applies.
+- Alternatives are ordered by descending total score. Scores equal when rounded to 12 decimal places share a competition rank (e.g. 1, 1, 3), with tied alternatives displayed in ascending ID order. Returned totals and contributions retain their calculated precision. An empty eligible set yields no ranked alternatives, undefined bounds, normalized weights and the relevant exclusion reasons.
+- `ScoringResult` returns ranked alternative IDs, ranks, totals, per-criterion original/normalized values, normalized weights and contributions, the `(minimum, maximum)` bounds by criterion ID, and excluded alternative IDs with status and individual reason codes, criterion/constraint IDs and explanatory messages. These IDs link back to the original decision request and its supplied evidence.
+- Files added — `backend/app/decision/scoring.py`, `backend/tests/test_decision_scoring.py`.
+- Documentation updated — `docs/PROGRESS.md`, `docs/CONCEPTS.md`.
+- Tests from `backend/`, using the existing virtual environment.
+  - `env -u TEST_DATABASE_URL LLM_PROVIDER=mock RAG_ENABLED=false .venv/bin/python -m pytest -v tests/test_decision_schemas.py tests/test_decision_scoring.py` — 89 passed (66 schema cases and 23 scoring cases).
+  - `env -u TEST_DATABASE_URL LLM_PROVIDER=mock RAG_ENABLED=false .venv/bin/python -m pytest -v` — 295 passed, 1 skipped (opt-in `test_save_document`, database intentionally unset).
+- LLM, embedding and database calls — zero. Local integration and hosted checks were outside this step. The scorer uses the standard library and existing schemas, with no new dependencies or application wiring.
+- Trade-offs and limitations — min-max normalization makes criteria with different units comparable using observed ranges. The result is relative to the eligible alternatives and supplied weights. Adding/removing an alternative or resolving an unknown can change the bounds, scores and ranks. A single feasible alternative receives neutral constant-criterion scores. The method assumes comparable measurements within each criterion and linear trade-offs between weighted criteria. Numeric constraint checking and evidence references depend on the user-supplied values. Sensitivity analysis and the scoring architecture ADR remain scheduled for later steps.
+- Concepts added — feasibility, hard constraints as eligibility gates, insufficient information, min-max normalization, benefit/cost directions, weight normalization, additive weighted scoring, constant criteria, competition ranking, numerical precision and candidate-dependent bounds.
+- Next step — 6.3, LLM-assisted extraction and option descriptions with Pydantic validation and RAG evidence.
 
 ## Step log format (add one entry per implementation)
 - Phase/step:
