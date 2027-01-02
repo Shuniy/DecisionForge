@@ -3,8 +3,8 @@
 ## Current checkpoint
 
 - Baseline inspected: main, `74a7fd296017fee0ddb8f99e2ef90cc0db593714` (Add Harborline API and architecture specifications).
-- **Latest completed step: 5.4 — answer comparison framework and six-case baseline.** Offline tests passed; local baseline recorded with one invalid model response. Human review remains pending.
-- Next planned step: 5.5 — citation accuracy and hallucination evaluation.
+- **Latest completed step: 5.5 — offline citation and claim evaluation.** Deterministic checks and mocked regressions verified on the saved six-case baseline. Human semantic review remains pending.
+- Next planned step: 5.6 — configuration experiments.
 - The initial baseline documentation was prepared without tests, migrations, inference, seeding or deployment. Subsequent verification is recorded in the step log below.
 
 Status meanings: **Implemented** = relevant code present in the inspected tree or previously user-reported work; **Verified** = specified checks actually run at a recorded revision; **Pending** = planned/needs evidence; **Not started** = no implementation expected yet. A historical check does not certify the current branch.
@@ -18,7 +18,7 @@ Status meanings: **Implemented** = relevant code present in the inspected tree o
 | 2 LLM integration | 2.1–2.8 implemented | Ollama/Gemini adapters, prompts, JSON output, history, logs, retry, bearer access and usage limits present; SDK exception fix and version pin present. Earlier review reported 40 passing tests then 45 in a temporary corrected copy; those are historical, not current suite counts. |
 | 3 Model understanding | 3.1–3.6 implemented | Benchmark scripts/results, generated report and ADR committed. Earlier review regenerated report and recalculated metrics; quality assessment exploratory. Local default now qwen3.5:4b. |
 | 4 RAG | 4.1–4.9.3 source implemented | Ingestion, retrieval, citation handling, local document APIs/UI, migrations, Gemini embedding quota, cloud seeding and configuration present. User reported setting up Render/Neon. Live deployed citations/current DB contents/full integration suite not independently verified by this documentation task. |
-| 5 Evaluation | 5.1–5.3 implemented and verified, 5.4 implemented | Measured retrieval comparison and six matched generation cases. Offline tests passed; one invalid generated response and human semantic scores pending. |
+| 5 Evaluation | 5.1–5.5 implemented | Measured retrieval and six matched generation cases, offline citation/coverage checks and mocked regressions. One invalid generated response retained; human semantic scores pending. |
 | 6 Decision engine | Not started | Pending Phase 5. |
 | 7 Tool/agent orchestration | Not started | Pending Phase 6. |
 | 8 Multi-agent/MCP | Not started | Pending Phase 7. |
@@ -67,8 +67,8 @@ These paths are relative to docs/. All four are listed in the Phase 5.1 corpus m
 | 5.2 | Retrieval metric helpers and tests | Implemented and verified (offline) |
 | 5.3 | Comparison runner and actual retrieval measurements | Implemented and verified (offline tests + local retrieval run) |
 | 5.4 | Answer correctness and faithfulness | Implemented; offline tests passed and six-case local baseline recorded; human review pending |
-| 5.5 | Citation accuracy, unsupported claims and abstention | Pending — next |
-| 5.6 | Configuration experiments and analysis | Pending |
+| 5.5 | Citation accuracy, unsupported claims and abstention | Implemented and verified offline; semantic review pending |
+| 5.6 | Configuration experiments and analysis | Pending — next |
 | 5.7 | Reproducible report and ADR | Pending |
 
 ## Open limitations / technical debt (do not fix ahead of requested phase)
@@ -76,7 +76,7 @@ These paths are relative to docs/. All four are listed in the Phase 5.1 corpus m
 - Improve process-local limits before multiple instances; asynchronous indexing, dedupe/idempotency, isolation and authorization are future work.
 - Evaluate exact retrieval, thresholds, chunking, history-aware retrieval, citation support and weak evidence; current behavior is a baseline.
 - Audit secret placeholders: example files must not contain real tokens. If a real token was committed, rotate it; do not copy actual secret values into documentation or reports.
-- The backend mock suite passed at Step 5.4. The local generation experiment recorded one invalid response and semantic review remains pending. The opt-in database integration test and live deployment remain unverified.
+- The backend mock suite passed at Step 5.5. The local generation experiment recorded one invalid response and semantic review remains pending. The opt-in database integration test and live deployment remain unverified.
 
 ## Step log
 
@@ -156,6 +156,25 @@ These paths are relative to docs/. All four are listed in the Phase 5.1 corpus m
 - Trade-offs and limitations: The paired design reflects application behavior including its RAG instructions and schema. Deterministic marker presence can miss equivalent wording and match unsupported or negated claims. The dataset and single run are small, with uncontrolled warm-up effects and no semantic grade or LLM judge. The invalid response remains a measured failure, excluded only from paired accepted latency/token summaries; raw output retained. Frontend build/lint not required. Hosted verification pending.
 - Concepts added: matched no-RAG/RAG generation, read-only corpus reuse, structured schema validity vs acceptance, deterministic text-marker checks, manual semantic rubric, pending/not-applicable scores, paired accepted summaries, token/context and latency comparison.
 - Next step: 5.5 — citation accuracy and hallucination evaluation.
+
+### Phase 5.5 — Citation accuracy and hallucination evaluation
+
+- Status: Implemented and verified offline on commit `71e9df4` plus Step 5.5 changes. Deterministic metrics recomputed from the saved six-case answer report; semantic judgments remain pending.
+- The evaluator checks saved dataset/corpus hashes, case labels and source UUID/path mapping. It measures distinct request-scoped citation IDs, duplicate IDs, enriched metadata resolution using the existing `RAGContext` resolver, labelled document precision/coverage and normalized exact reference-passage coverage in supplied/cited excerpts. Empty, missing, invalid and unavailable citation fields are separate statuses. Label-based metrics are undefined for unanswerable or no-RAG responses.
+- Added prose source-ID diagnostics, lexical abstention/clarification cues, flags for absent/off-label citations and evidence gaps, and claim review candidates with pending claim support, claim citation coverage, unsupported counts and category-specific human-review fields. Textual indicators and reference containment are deterministic; semantic judgments are null.
+- Files added: `backend/evaluation/citation_checks.py`, `backend/evaluation/evaluate_citations.py`, `backend/tests/test_citation_evaluation.py`, `backend/evaluation/results/citation-evaluation.json`, `backend/evaluation/results/citation-evaluation.md`.
+- Documentation updated: `backend/evaluation/README.md`, `docs/PROGRESS.md`, `docs/CONCEPTS.md`.
+- Regression coverage: fabricated IDs rejected by the existing service; missing vs empty lists; duplicate sources; irrelevant or insufficient evidence; relevant document with missing passage; unsupported claim review pending even with exact reference coverage; accepted metadata mismatch; ambiguous and unanswerable questions; no-RAG and invalid responses; document instructions retained in untrusted evidence with unknown citation rejection; mismatched saved labels/provenance.
+- Tests (from `backend/`, existing virtual environment):
+  - `env -u TEST_DATABASE_URL LLM_PROVIDER=mock RAG_ENABLED=false .venv/bin/python -m pytest -v tests/test_citation_evaluation.py` — 17 passed.
+  - `env -u TEST_DATABASE_URL LLM_PROVIDER=mock RAG_ENABLED=false .venv/bin/python -m pytest -v` — 190 passed, 1 skipped (opt-in `test_save_document`; test database intentionally unset).
+- Offline report command (from `backend/`): `.venv/bin/python -m evaluation.evaluate_citations` — exit 0, both reports written from the saved Phase 5.4 JSON. Source report hash and configuration recorded. LLM, embedding, and database calls: zero.
+- Measured results (semantic RAG): 5/5 valid distinct requested citation IDs across the six cases, 6/6 accepted enriched citation lists matched current evidence (including empty lists). Across four labelled accepted responses, micro citation document precision 4/4 (1.000), document coverage 4/6 (0.667), supplied document and exact passage coverage 6/6 (1.000), cited exact passage coverage 4/6 (0.667). Two unanswerable questions excluded from label-based denominators.
+- Diagnostic observations: eval-10 contained prose references S3 and S2 but an empty structured citation list; eval-14 cited S1 with no relevance labels. Both unanswerable RAG questions had supplied evidence. Lexical abstention cues: 2/2 parsed no-RAG and 1/2 RAG unanswerable responses; clarification cues: 1/1 parsed no-RAG (one invalid output unavailable) and 0/2 RAG ambiguous responses. These counts are textual indicators; all applicable semantic scores remain pending.
+- Reports: [citation comparison and review worksheet](../backend/evaluation/results/citation-evaluation.md), [raw evaluation JSON](../backend/evaluation/results/citation-evaluation.json). The earlier invalid no-RAG response is retained.
+- Trade-offs and limitations: The evaluator uses labelled-document and exact-passage coverage as deterministic proxies, preserving the distinction from claim-level support and citation coverage. An empty citation list may be appropriate when no factual claim requires support. Sentence-sized review units require manual decomposition and grading. The mocked injection regression verifies the prompt trust boundary and request-scoped ID checks, not real model resistance. No new generation or hosted verification, and no application behavior changes. Frontend build/lint not required.
+- Concepts added: citation identity vs semantic support, distinct document precision/coverage, exact reference-passage containment, structured vs prose citation references, corpus-relative unanswerability, claim citation coverage and unsupported-claim review, lexical cues vs abstention adequacy, document prompt-injection regression boundaries.
+- Next step: 5.6 — configuration experiments.
 
 ## Step log format (add one entry per implementation)
 - Phase/step:

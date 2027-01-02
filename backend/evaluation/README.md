@@ -122,6 +122,42 @@ The [answer comparison report](results/answer-comparison.md) and [raw records](r
 
 Among the two paired accepted answerable questions, no-RAG matched 1 of 3 factual markers and semantic RAG matched 2 of 3. The latter still omitted the PostgreSQL 17 marker on eval-02 even though that version appeared in the supplied passage. Median end-to-end latency over the five paired accepted questions was 4,434.17 ms without RAG and 5,009.88 ms with semantic RAG. Median input/output tokens were 156/162 and 473/136, respectively. These are preliminary observations about structure, text-marker presence and cost in tokens/time; all human scores remain pending.
 
+## Offline citation and claim evaluation
+
+Phase 5.5 uses the saved Phase 5.4 answer report and the existing dataset labels. It verifies the saved dataset and corpus hashes, case labels and source mapping. Run from `backend/`:
+
+```sh
+.venv/bin/python -m evaluation.evaluate_citations
+```
+
+The default input is `evaluation/results/answer-comparison.json`. Use `--input` and `--output` for other saved runs and separate report paths. The command generates JSON and Markdown using local files only.
+
+### Deterministic checks
+
+| Check | Definition |
+|---|---|
+| Citation identity validity | Distinct requested IDs present in the current supplied evidence / all distinct requested IDs |
+| Accepted citation metadata | Compare enriched citations with those reconstructed by the existing request-scoped citation resolver |
+| Labelled citation precision | Distinct validly cited documents with relevance labels / distinct validly cited documents |
+| Labelled document coverage | Distinct labelled documents cited / all distinct labelled documents |
+| Supplied/cited reference passage coverage | Labelled reference passages fully contained in an individual supplied/cited excerpt of the same source / all labelled reference passages |
+
+Document and passage metrics use accepted RAG responses with relevance labels. The aggregate fractions sum per-question numerators and denominators. Citation identity includes inspectable rejected attempts. Empty lists have undefined precision/identity ratios and zero labelled coverage; missing or malformed citation fields are recorded separately. No-RAG and unanswerable cases have undefined label-based ratios. Reference containment normalizes whitespace.
+
+The evaluator also records prose source-ID mentions outside the structured citation list, missing citations, off-label evidence, unavailable context and lexical clarification/abstention cues. Cues and diagnostic flags identify review targets. In the labelled corpus, a relevant document or an exact reference passage can still fail to support a particular answer claim.
+
+### Semantic review
+
+The JSON includes the actual responses, supplied excerpts, reference passages, sentence-sized claim review candidates and pending review fields for claim support, claim citation coverage, unsupported claims, abstention and clarification. Split candidate units into atomic factual claims as needed. Review whether the claims are supported by the supplied and cited passages, which claims lack support, whether the response acknowledges unavailable facts, and whether it asks the relevant clarifying question. Use the Phase 5.4 rubric for abstention and clarification. No semantic scores or hallucination counts are assigned mechanically.
+
+### Recorded citation results
+
+The [citation evaluation report](results/citation-evaluation.md) and [raw offline evaluation](results/citation-evaluation.json) cover the six saved questions in both modes. Semantic RAG had 5/5 valid requested IDs and matching enriched metadata for all six accepted responses. On the four labelled cases, citation precision was 4/4, document coverage 4/6 and exact cited reference-passage coverage 4/6; all 6/6 labelled documents and reference passages were supplied.
+
+The ambiguous eval-10 response contained S3 and S2 references in prose but returned an empty structured citation list. Eval-14 cited S1 despite having no relevance labels and had no detected abstention cue. Among parsed unanswerable responses, abstention cues were present in 2/2 no-RAG responses and 1/2 RAG responses. Clarification cues were present in 1/1 parsed no-RAG ambiguous responses (one invalid response unavailable) and 0/2 RAG responses. Semantic adequacy and unsupported-claim counts remain pending.
+
+Mocked regressions exercise fabricated IDs, missing/empty citation lists, off-label and insufficient evidence, ambiguous inputs and document-instruction injection. The injection test checks that retrieved instructions stay in the evidence payload, that the existing system instruction treats them as untrusted, and that the backend rejects an unknown ID from the controlled model output. Real model resistance and the semantic success of abstention are unverified.
+
 ## Validate locally
 
 From `backend/`, with the existing Python environment active:
@@ -132,6 +168,7 @@ LLM_PROVIDER=mock RAG_ENABLED=false python -m pytest -v tests/test_evaluation_da
 LLM_PROVIDER=mock RAG_ENABLED=false python -m pytest -v tests/test_evaluation_metrics.py
 LLM_PROVIDER=mock RAG_ENABLED=false python -m pytest -v tests/test_retrieval_comparison.py
 LLM_PROVIDER=mock RAG_ENABLED=false python -m pytest -v tests/test_answer_comparison.py
+LLM_PROVIDER=mock RAG_ENABLED=false python -m pytest -v tests/test_citation_evaluation.py
 ```
 
 The dataset contains no model-generated labels. Automated validation and comparison tests use local files, predetermined rankings and mocked model/database dependencies. The local comparison commands are opt-in experiments.
