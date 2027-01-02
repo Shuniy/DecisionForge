@@ -4,7 +4,8 @@
 
 - Baseline inspected: main, `74a7fd296017fee0ddb8f99e2ef90cc0db593714` (Add Harborline API and architecture specifications).
 - **Phase 5 complete through Step 5.7 — [consolidated RAG evaluation report](rag-evaluation.md) and [proposed retrieval ADR](adr/002-retrieval-strategy.md).** Saved artifacts verified offline, and evaluation/backend tests passed. Human semantic review, independent evaluation and hosted validation remain pending.
-- Next planned step: 6.1 — decision request schemas.
+- **Phase 6.1 — decision request schemas implemented and verified offline.**
+- Next planned step: 6.2 — deterministic scoring and hard-constraint evaluation.
 - The initial baseline documentation was prepared without tests, migrations, inference, seeding or deployment. Subsequent verification is recorded in the step log below.
 
 Status meanings: **Implemented** = relevant code present in the inspected tree or previously user-reported work; **Verified** = specified checks actually run at a recorded revision; **Pending** = planned/needs evidence; **Not started** = no implementation expected yet. A historical check does not certify the current branch.
@@ -19,7 +20,7 @@ Status meanings: **Implemented** = relevant code present in the inspected tree o
 | 3 Model understanding | 3.1–3.6 implemented | Benchmark scripts/results, generated report and ADR committed. Earlier review regenerated report and recalculated metrics; quality assessment exploratory. Local default now qwen3.5:4b. |
 | 4 RAG | 4.1–4.9.3 source implemented | Ingestion, retrieval, citation handling, local document APIs/UI, migrations, Gemini embedding quota, cloud seeding and configuration present. User reported setting up Render/Neon. Live deployed citations/current DB contents/full integration suite not independently verified by this documentation task. |
 | 5 Evaluation | 5.1–5.7 complete and verified | Measured local retrieval, six matched generation cases, citation checks, 13-setting sweep, consolidated report and proposed ADR. One invalid generated response retained; human semantic review and independent evaluation pending. |
-| 6 Decision engine | Not started | Next step 6.1. |
+| 6 Decision engine | 6.1 implemented and verified offline | Independent request schemas and validation; scoring (6.2) pending. |
 | 7 Tool/agent orchestration | Not started | Pending Phase 6. |
 | 8 Multi-agent/MCP | Not started | Pending Phase 7. |
 | 9 Async/reliability/security | Not started | Pending Phase 8. |
@@ -213,6 +214,22 @@ These paths are relative to docs/. All four are listed in the Phase 5.1 corpus m
 - Trade-offs and limitations: same four-document corpus and 15 questions used for tuning/evaluation, no held-out set, small generation subset, one invalid no-RAG response and pending semantic claim/correctness/abstention review. Local latency is exploratory, and hosted provider model identities and threshold behavior require separate evidence. ADR adoption and deployment are separate decisions.
 - Concepts added: artifact lineage and integrity verification, reproducible metric recomputation, consolidated experimental evidence, proposed architecture decision and acceptance criteria, production-compatible versus exploratory settings.
 - Next step: 6.1 — decision request schemas.
+
+### Phase 6.1 — Decision request schemas
+
+- Implemented and verified offline on commit `6e9982f` plus Step 6.1 changes. The standalone `app.decision.schemas` module depends on Pydantic and the standard library.
+- Added `DecisionRequest`, `Alternative`, `Criterion`, `CriterionValue`, `HardConstraint` and `Evidence` models. A request requires nonblank requirements, at least two alternatives and at least one criterion. Each criterion declares a unit or scale, an optimisation direction (`minimize` or `maximize`) and a finite nonnegative relative weight. At least one weight must be positive. Weights are preserved as supplied.
+- Request-scoped identifiers are case-sensitive, consist of up to 64 ASCII letters, digits, hyphens or underscores, and start with a letter or digit. IDs are unique within each collection. Each alternative has exactly one value entry per declared criterion. An explicit `null` represents an unknown value, and `missing_criterion_values` identifies the affected alternative/criterion pairs. Missing entries, invalid numbers, duplicate entries and undeclared references are rejected.
+- Hard constraints reference criteria and use numeric comparison operators and thresholds in the criterion's declared unit. Zero-weight criteria can still have hard constraints. Evidence entries contain a source and excerpt, and criterion values can reference multiple evidence IDs. Duplicate evidence references within a value are rejected. An empty evidence list records the absence of supplied support.
+- Files added — `backend/app/decision/__init__.py`, `backend/app/decision/schemas.py`, `backend/tests/test_decision_schemas.py`.
+- Documentation updated — `docs/PROGRESS.md`, `docs/CONCEPTS.md`.
+- Tests from `backend/`, using the existing virtual environment.
+  - `env -u TEST_DATABASE_URL LLM_PROVIDER=mock RAG_ENABLED=false .venv/bin/python -m pytest -v tests/test_decision_schemas.py` — 66 passed.
+  - `env -u TEST_DATABASE_URL LLM_PROVIDER=mock RAG_ENABLED=false .venv/bin/python -m pytest -v` — 272 passed, 1 skipped (opt-in `test_save_document`, database intentionally unset).
+- LLM, embedding and database calls — zero. Local integration and hosted checks were outside this step.
+- Trade-offs and limitations — explicit nullable entries make data gaps visible and distinguish numeric zero from an unknown value. Numeric thresholds support quantitative hard constraints. Evidence references establish internal request consistency; assessing the source's authenticity and claim support requires further evidence and review. The schemas define inputs for later scoring and feasibility evaluation. Qualitative constraints and policy for handling unknowns during scoring remain future design work.
+- Concepts added — decision requirements, alternatives, criteria and units, optimisation directions, relative weights, hard constraints, explicit unknown values, cross-model referential integrity and evidence traceability.
+- Next step — 6.2, deterministic scoring, constraint evaluation and handling unknown values.
 
 ## Step log format (add one entry per implementation)
 - Phase/step:
